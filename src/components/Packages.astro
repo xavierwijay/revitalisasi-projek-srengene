@@ -24,14 +24,14 @@
       <div class="swiper packages-swiper">
         <div class="swiper-wrapper">
 
-          <!-- Pkg 2 - Pacitan Surf Trip S (Rp 2.2jt) -->
+          <!-- Pkg 2 - Pacitan Surf Trip S (Rp 2.4jt) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="2" data-base-price="2200000">
+            <div class="pkg-card" data-id="2" data-base-price="2400000">
               <div class="pkg-header">
                 <h3 class="pkg-title">surfin pacitan 3D2N</h3>
                 <div class="pkg-price-box">
                   <span class="currency">Rp</span>
-                  <span class="amount">2.2jt</span>
+                  <span class="amount">2.4jt</span>
                   <span class="duration">/ 3D2N</span>
                 </div>
               </div>
@@ -75,7 +75,7 @@
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 2.2jt</span>
+                    <span class="value pax-total">Rp 2.4jt</span>
                   </div>
 
                   <a href="#" class="btn btn-primary book-btn">Book Now</a>
@@ -107,7 +107,7 @@
                   </li>
                   <li>
                     <span class="icon">🛏️</span>
-                    <span class="text">Basic room</span>
+                    <span class="text">Bungalow AC</span>
                   </li>
                   <li>
                     <span class="icon">📸</span>
@@ -204,14 +204,14 @@
             </div>
           </div>
 
-          <!-- Pkg 8 - Mengarungi Laut Lepas 3D2N (Rp 2.5jt) -->
+          <!-- Pkg 8 - Mengarungi Laut Lepas 3D2N (Rp 2.7jt) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="8" data-base-price="2500000">
+            <div class="pkg-card" data-id="8" data-base-price="2700000">
               <div class="pkg-header">
                 <h3 class="pkg-title">mengarungi laut lepas 3D2N</h3>
                 <div class="pkg-price-box">
                   <span class="currency">Rp</span>
-                  <span class="amount">2.5jt</span>
+                  <span class="amount">2.7jt</span>
                   <span class="duration">/ 3D2N</span>
                 </div>
               </div>
@@ -255,7 +255,7 @@
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 2.5jt</span>
+                    <span class="value pax-total">Rp 2.7jt</span>
                   </div>
 
                   <a href="#" class="btn btn-primary book-btn">Book Now</a>
@@ -766,10 +766,22 @@
   const packages = {
     1: { name: "Wediombo Surf & Camp", price: 750000 },
     5: { name: "surfin pacitan 2D1N", price: 950000 },
-    2: { name: "surfin pacitan 3D2N", price: 2200000 },
+    2: { name: "surfin pacitan 3D2N", price: 2400000 },
     7: { name: "mengarungi laut lepas 2D1N", price: 1800000 },
-    8: { name: "mengarungi laut lepas 3D2N", price: 2500000 },
+    8: { name: "mengarungi laut lepas 3D2N", price: 2700000 },
     3: { name: "Surf Only", price: 250000 },
+  };
+
+  const formatPrice = (value) => {
+    if (value >= 1000000) {
+      const millions = value / 1000000;
+      const formattedMillions = Number.isInteger(millions)
+        ? millions.toString()
+        : millions.toFixed(1).replace(/\.0$/, "");
+      return `${formattedMillions}jt`;
+    }
+
+    return `${Math.round(value / 1000)}K`;
   };
 
   document.querySelectorAll(".pkg-card").forEach((card) => {
@@ -787,16 +799,15 @@
     const update = () => {
       if (displaySpan) displaySpan.textContent = count.toString();
       const total = count * price;
+      const formattedTotal = formatPrice(total);
 
-      // Simple K format: 800000 -> 800K
-      const kValue = total / 1000;
-      if (totalDiv) totalDiv.textContent = `Rp ${kValue}K`;
+      if (totalDiv) totalDiv.textContent = `Rp ${formattedTotal}`;
 
       if (bookBtn) {
         // cast id to keyof typeof packages or just any for simplicity in this script context
         const pkgData = packages[id as unknown as keyof typeof packages];
         const pkgName = pkgData ? pkgData.name : 'Trip';
-        const text = `Hi, I want to book ${pkgName} for ${count} pax. Total: Rp ${kValue}K`;
+        const text = `Hi, I want to book ${pkgName} for ${count} pax. Total: Rp ${formattedTotal}`;
         bookBtn.setAttribute(
           "href",
           `https://wa.me/6285183001691?text=${encodeURIComponent(text)}`
