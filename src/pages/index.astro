@@ -34,18 +34,36 @@ import Footer from '../components/Footer.astro';
       easing: "ease-out-cubic",
       delay: 0,
   });
+</script>
 
-  // Service Worker Registration
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((registration) => {
-          console.log("SW registered: ", registration);
-        })
-        .catch((registrationError) => {
-          console.log("SW registration failed: ", registrationError);
-        });
-    });
+<script>
+  // Temporary migration for previous visits, including failed installations.
+  async function retireLegacyWorker() {
+    if (!("serviceWorker" in navigator)) return;
+
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    if (registration?.scope !== location.origin + "/") return;
+
+    const workers = [registration.active, registration.waiting, registration.installing];
+    const legacyURL = location.origin + "/sw.js";
+    if (workers.some(worker => worker?.scriptURL === legacyURL) &&
+        workers.every(worker => !worker || worker.scriptURL === legacyURL)) {
+      await registration.unregister();
+    }
   }
+
+  async function clearLegacyCaches() {
+    if (!("caches" in window)) return;
+
+    const owned = [
+      "srengenge-v1.1.0",
+      "srengenge-static-v1.1.0",
+      "srengenge-dynamic-v1.1.0",
+    ];
+    const existing = await caches.keys();
+    await Promise.all(existing.filter(name => owned.includes(name)).map(name => caches.delete(name)));
+  }
+
+  // Restricted storage must never prevent the page from working.
+  void Promise.allSettled([retireLegacyWorker(), clearLegacyCaches()]);
 </script>
