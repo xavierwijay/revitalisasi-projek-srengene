@@ -1,4 +1,6 @@
 ---
+import { mapsListing } from "../data/business";
+import { testimonials } from "../data/reviews";
 ---
 
 <section class="section reviews" id="review">
@@ -15,146 +17,40 @@
     <div class="reviews-slider-wrapper">
       <div class="swiper reviews-swiper">
         <div class="swiper-wrapper">
-          <!-- Review 1 -->
-          <div class="swiper-slide">
-            <div class="review-card">
-              <div class="card-header">
-                <div class="reviewer-avatar">
-                   <img src="/img/usersvgg.png" alt="Natan" />
+          {testimonials.map(({ name, date, quote, alt }) => (
+            <div class="swiper-slide">
+              <div class="review-card">
+                <div class="card-header">
+                  <div class="reviewer-avatar">
+                     <img src="/img/usersvgg.png" alt={alt} />
+                  </div>
+                  <div class="reviewer-meta">
+                    <h4 class="reviewer-name">{name}</h4>
+                    <span class="review-date">{date}</span>
+                  </div>
                 </div>
-                <div class="reviewer-meta">
-                  <h4 class="reviewer-name">Natan</h4>
-                  <span class="review-date">Seminggu lalu</span>
-                </div>
-              </div>
-              
-              <div class="review-body">
-                <p>"Salah satu surf trip di Jogja yang harganya terjangkau. Beneran diajarin cara main surfing dan muter-muter pantai Wediombo!! Jujur makanan disana enak-enak... Srengenge trip ☀️..."</p>
-              </div>
 
-              <div class="card-footer">
-                 <div class="stars">
-                    ★★★★★
-                 </div>
-   <!-- Platform Badge with SVG -->
-                 <div class="platform-badge">
-                    <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    </svg>
-                    <span>Google Review</span>
-                 </div>
+                <div class="review-body">
+                  <p>{quote}</p>
+                </div>
+
+                <div class="card-footer">
+                   <div class="stars">
+                      ★★★★★
+                   </div>
+                   <div class="platform-badge">
+                      <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                      </svg>
+                      <span>Google Review</span>
+                   </div>
+                </div>
               </div>
             </div>
-          </div>
-
-          <!-- Review 2 -->
-          <div class="swiper-slide">
-            <div class="review-card">
-              <div class="card-header">
-                <div class="reviewer-avatar">
-                   <img src="/img/usersvgg.png" alt="Rafli" />
-                </div>
-                <div class="reviewer-meta">
-                  <h4 class="reviewer-name">Rafli Ramadhan</h4>
-                  <span class="review-date">Seminggu lalu</span>
-                </div>
-              </div>
-
-              <div class="review-body">
-                <p>"GOKILLL!!! Ga nyangka ada tempat surfing yg deket dari Jogja... Srengenge surf trip seru bangett!!! Mas sama mbak pengelolanya juga asik-asik semua 😄👍👍"</p>
-              </div>
-
-               <div class="card-footer">
-                 <div class="stars">
-                    ★★★★★
-                 </div>
-   <!-- Platform Badge with SVG -->
-                 <div class="platform-badge">
-                    <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    </svg>
-                    <span>Google Review</span>
-                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Review 3 -->
-           <div class="swiper-slide">
-            <div class="review-card">
-              <div class="card-header">
-                <div class="reviewer-avatar">
-                   <img src="/img/usersvgg.png" alt="Farhan" />
-                </div>
-                <div class="reviewer-meta">
-                  <h4 class="reviewer-name">Farhan Faiq</h4>
-                  <span class="review-date">Seminggu lalu</span>
-                </div>
-              </div>
-
-              <div class="review-body">
-                <p>"A VERY FUN TRIP, I LOVE BEACHES... THIS IS NOT AN EXAGGERATION, BUT YOU NEED TO GET ALONG WITH THIS TRIP AT LEAST ONCE IN YOUR LIFETIME. UNFORGETTABLE EXPERIENCE 😍😍😍..."</p>
-              </div>
-
-               <div class="card-footer">
-                 <div class="stars">
-                    ★★★★★
-                 </div>
-   <!-- Platform Badge with SVG -->
-                 <div class="platform-badge">
-                    <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    </svg>
-                    <span>Google Review</span>
-                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Review 4 -->
-          <div class="swiper-slide">
-             <div class="review-card">
-              <div class="card-header">
-                <div class="reviewer-avatar">
-                   <img src="/img/usersvgg.png" alt="Etza" />
-                </div>
-                <div class="reviewer-meta">
-                  <h4 class="reviewer-name">Etza Fadila</h4>
-                  <span class="review-date">5 hari lalu</span>
-                </div>
-              </div>
-
-              <div class="review-body">
-                <p>"Menobatkan Srengenge sebagai trip terbaik!! 🫶 Berkesan dan membekas, dibentuk dari hati... Tempat terbaik untuk belajar surfing pertama. Semoga bisa kembali lagii ✨"</p>
-              </div>
-
-               <div class="card-footer">
-                 <div class="stars">
-                    ★★★★★
-                 </div>
-   <!-- Platform Badge with SVG -->
-                 <div class="platform-badge">
-                    <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                    </svg>
-                    <span>Google Review</span>
-                 </div>
-              </div>
-            </div>
-          </div>
-
+          ))}
         </div>
       </div>
       
@@ -171,7 +67,7 @@
 
     <!-- Review CTA -->
     <div class="review-cta">
-      <a href="https://maps.app.goo.gl/RposW3mdifXBTzjD8" target="_blank" rel="noopener noreferrer" class="cta-button">
+      <a href={mapsListing} target="_blank" rel="noopener noreferrer" class="cta-button">
         See All Reviews on Google Maps
       </a>
     </div>
@@ -429,7 +325,7 @@
       speed: reduced.matches ? 0 : 800,
       spaceBetween: 20,
       grabCursor: true,
-      autoplay: { enabled: !reduced.matches, delay: 5000, disableOnInteraction: false },
+      autoplay: { delay: 5000, disableOnInteraction: false },
       navigation: {
         addIcons: false,
         nextEl: reviews.querySelector<HTMLElement>(".next-btn"),

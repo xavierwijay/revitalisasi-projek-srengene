@@ -1,3 +1,5 @@
+import { whatsapp } from "../data/business";
+
 const rupiah = new Intl.NumberFormat("id-ID");
 
 export function formatIDR(amount: number) {
@@ -6,7 +8,7 @@ export function formatIDR(amount: number) {
 
 export function bookingURL(name: string, count: number, unitPrice: number) {
   const text = `Hi, I want to book ${name} for ${count} pax. Total: ${formatIDR(count * unitPrice)}`;
-  return `https://wa.me/6285183001691?text=${encodeURIComponent(text)}`;
+  return `${whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
 // Preserve the compact advertised rate. Calculated totals always use formatIDR.

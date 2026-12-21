@@ -1,4 +1,5 @@
 ---
+import { navigation } from "../data/navigation";
 ---
 
 <header class="header" id="header">
@@ -14,41 +15,11 @@
     </a>
 
     <nav class="nav-menu" role="navigation" aria-label="Main navigation">
-      <a href="#about" class="nav-link" aria-label="About Us">
-        <img
-          src="/img/aboutus.png"
-          alt="About Us"
-          class="nav-icon nav-icon-about"
-        />
-      </a>
-      <a href="#gallery" class="nav-link" aria-label="Gallery">
-        <img
-          src="/img/Gallery.png"
-          alt="Gallery"
-          class="nav-icon nav-icon-gallery"
-        />
-      </a>
-      <a href="#packages" class="nav-link" aria-label="Packages">
-        <img
-          src="/img/packages.png"
-          alt="Packages"
-          class="nav-icon nav-icon-packages"
-        />
-      </a>
-      <a href="#review" class="nav-link" aria-label="Reviews">
-        <img
-          src="/img/review.png"
-          alt="Reviews"
-          class="nav-icon nav-icon-reviews"
-        />
-      </a>
-      <a href="#contact" class="btn btn-outline" aria-label="Contact Us">
-        <img
-          src="/img/contact.png"
-          alt="Contact"
-          class="nav-icon nav-icon-contact"
-        />
-      </a>
+      {navigation.map(({ id, label, image }) => (
+        <a href={`#${id}`} class={id === "contact" ? "btn btn-outline" : "nav-link"} aria-label={id === "contact" ? "Contact Us" : label}>
+          <img src={`/img/${image}`} alt={label} class={`nav-icon nav-icon-${id === "review" ? "reviews" : id}`} />
+        </a>
+      ))}
     </nav>
 
     <a class="mobile-nav-fallback" href="#footer-nav">Menu</a>
@@ -82,41 +53,11 @@
     role="navigation"
     aria-label="Mobile navigation"
   >
-    <a href="#about" class="mobile-link" aria-label="About Us">
-      <img
-        src="/img/aboutus.png"
-        alt="About Us"
-        class="mobile-icon mobile-icon-about"
-      />
-    </a>
-    <a href="#gallery" class="mobile-link" aria-label="Gallery">
-      <img
-        src="/img/Gallery.png"
-        alt="Gallery"
-        class="mobile-icon mobile-icon-gallery"
-      />
-    </a>
-    <a href="#packages" class="mobile-link" aria-label="Packages">
-      <img
-        src="/img/packages.png"
-        alt="Packages"
-        class="mobile-icon mobile-icon-packages"
-      />
-    </a>
-    <a href="#review" class="mobile-link" aria-label="Reviews">
-      <img
-        src="/img/review.png"
-        alt="Reviews"
-        class="mobile-icon mobile-icon-reviews"
-      />
-    </a>
-    <a href="#contact" class="mobile-link" aria-label="Contact Us">
-      <img
-        src="/img/contact.png"
-        alt="Contact"
-        class="mobile-icon mobile-icon-contact"
-      />
-    </a>
+    {navigation.map(({ id, label, image }) => (
+      <a href={`#${id}`} class="mobile-link" aria-label={id === "contact" ? "Contact Us" : label}>
+        <img src={`/img/${image}`} alt={label} class={`mobile-icon mobile-icon-${id === "review" ? "reviews" : id}`} />
+      </a>
+    ))}
   </nav>
 
   <!-- Mobile Menu Footer -->

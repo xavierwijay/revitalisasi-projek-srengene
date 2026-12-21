@@ -1,4 +1,5 @@
 ---
+import { whatsapp } from "../data/business";
 import type { TripPackage } from "../data/packages";
 import { bookingURL, formatIDR, formatUnitPrice } from "../lib/booking";
 
@@ -45,7 +46,7 @@ const unavailable = trip.status === "unavailable";
           <div class="custom-pax-info"><p>{trip.description}</p></div>
           <a
             class="btn btn-primary intensive-btn"
-            href={`https://wa.me/6285183001691?text=${trip.inquiry}`}
+            href={`${whatsapp}?text=${encodeURIComponent(trip.inquiry)}`}
             target="_blank"
             rel="noopener"
           >Chat to Discuss</a>

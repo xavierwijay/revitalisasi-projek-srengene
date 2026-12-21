@@ -1,4 +1,30 @@
 ---
+const highlights = [
+  {
+    title: "Genuine connection",
+    description: "Kami menawarkan pengalaman seperti main bersama teman terdekat!",
+    alt: "Genuine Connection",
+    image: "/img/aboutus/aboutus1.png",
+  },
+  {
+    title: "Beginner friendly spot",
+    description: "Dari pemula sampai pro Semua bisa main disini!",
+    alt: "Beginner Friendly",
+    image: "/img/aboutus/aboutus3.png",
+  },
+  {
+    title: "Melibatkan masyarakat",
+    description: "Makanan dari lingkungan setempat, menggandeng komunitas surfer lokal",
+    alt: "Local Community",
+    image: "/img/aboutus/aboutus4.png",
+  },
+  {
+    title: "Fueled by passion",
+    description: "Bukan money oriented tapi berjalan atas kecintaan terhadap laut",
+    alt: "Passion",
+    image: "/img/aboutus/aboutus2.png",
+  },
+];
 ---
 
 <section class="section about" id="about">
@@ -24,61 +50,20 @@
     <div class="about-carousel-container">
       <div class="swiper about-swiper">
         <div class="swiper-wrapper">
-          <!-- Card 1 -->
-          <div class="swiper-slide">
-            <article class="about-card">
-              <span class="card-number">01</span>
-              <div class="card-image-wrapper">
-                <img src="/img/aboutus/aboutus1.png" alt="Genuine Connection" class="card-image" loading="lazy" />
-              </div>
-              <div class="card-content">
-                <h3 class="card-title">Genuine connection</h3>
-                <p class="card-description">Kami menawarkan pengalaman seperti main bersama teman terdekat!</p>
-              </div>
-            </article>
-          </div>
-
-          <!-- Card 2 -->
-          <div class="swiper-slide">
-            <article class="about-card">
-              <span class="card-number">02</span>
-              <div class="card-image-wrapper">
-                <img src="/img/aboutus/aboutus3.png" alt="Beginner Friendly" class="card-image" loading="lazy" />
-              </div>
-              <div class="card-content">
-                <h3 class="card-title">Beginner friendly spot</h3>
-                <p class="card-description">Dari pemula sampai pro Semua bisa main disini!</p>
-              </div>
-            </article>
-          </div>
-
-          <!-- Card 3 -->
-          <div class="swiper-slide">
-            <article class="about-card">
-              <span class="card-number">03</span>
-              <div class="card-image-wrapper">
-                <img src="/img/aboutus/aboutus4.png" alt="Local Community" class="card-image" loading="lazy" />
-              </div>
-              <div class="card-content">
-                <h3 class="card-title">Melibatkan masyarakat</h3>
-                <p class="card-description">Makanan dari lingkungan setempat, menggandeng komunitas surfer lokal</p>
-              </div>
-            </article>
-          </div>
-
-          <!-- Card 4 -->
-          <div class="swiper-slide">
-            <article class="about-card">
-              <span class="card-number">04</span>
-              <div class="card-image-wrapper">
-                <img src="/img/aboutus/aboutus2.png" alt="Passion" class="card-image" loading="lazy" />
-              </div>
-              <div class="card-content">
-                <h3 class="card-title">Fueled by passion</h3>
-                <p class="card-description">Bukan money oriented tapi berjalan atas kecintaan terhadap laut</p>
-              </div>
-            </article>
-          </div>
+          {highlights.map(({ title, description, alt, image }, index) => (
+            <div class="swiper-slide">
+              <article class="about-card">
+                <span class="card-number">{String(index + 1).padStart(2, "0")}</span>
+                <div class="card-image-wrapper">
+                  <img src={image} alt={alt} class="card-image" loading="lazy" />
+                </div>
+                <div class="card-content">
+                  <h3 class="card-title">{title}</h3>
+                  <p class="card-description">{description}</p>
+                </div>
+              </article>
+            </div>
+          ))}
         </div>
 
         <!-- Navigation -->

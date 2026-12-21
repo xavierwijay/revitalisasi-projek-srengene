@@ -24,19 +24,6 @@ import Footer from '../components/Footer.astro';
 </Layout>
 
 <script>
-  import AOS from 'aos';
-  
-  // Initialize AOS
-  AOS.init({
-      once: true,
-      duration: 700,
-      offset: 40,
-      easing: "ease-out-cubic",
-      delay: 0,
-  });
-</script>
-
-<script>
   // Temporary migration for previous visits, including failed installations.
   async function retireLegacyWorker() {
     if (!("serviceWorker" in navigator)) return;
