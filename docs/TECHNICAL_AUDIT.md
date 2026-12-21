@@ -1,0 +1,152 @@
+# Srengenge Surf Trip technical audit
+
+**Phase 1 · 22 December 2026 · `refactor/technical-modernization` · `d667737` (`v2-astro7-stable`)**
+
+The static Astro build succeeds. The first fixes should restore access to trips at tablet widths, make navigation reliable and retire the broken worker safely. Keep the current design, package order, integer prices and booking behavior under regression tests. The owner should confirm how to display rounded totals and which location details to publish. See the [implementation plan](IMPLEMENTATION_PLAN.md).
+
+## Scope and evidence
+
+The initial checkout was clean. The review covered all 96 tracked paths before documentation changes. These comprised 11 source files, 38 public files, 40 legacy files and seven project, configuration and dependency files. The review compared the legacy and current CSS, scripts, markup, worker, image blobs and configuration, then checked the dependency tree and the emitted page. The legacy archive is outside the static output. The local modernization branch is separate from `main` at `85a43c7`.
+
+The build ran in a temporary export of HEAD with a copy of the installed dependencies. Headless Chrome 158 loaded the result from an isolated local static server that returned real 404s. No production registration, cache, message, booking or deployment was changed. Public checks were read-only. Browser observations below concern the local build unless marked live.
+
+## Priorities
+
+High severity affects access to offers, accuracy of customer information, or a whole navigation path. Medium affects usability, maintenance or delivery. Low represents cleanup with limited immediate impact. Effort is relative. S is a localized change, M spans a component and its tests, L crosses sections or needs staged migration. Phase numbers indicate proposed work after approval.
+
+| ID | Severity | Impact and evidence | Effort | Phase |
+|---|---|---|---|---|
+| R1 | High | At 768 px the last four cards are unreachable with package arrows, including the custom inquiry. Measured and configured slide widths diverge. | M | 2, 5 |
+| N1 | High | Fixed navigation scrolls away. The open mobile menu remains hidden to assistive technology and Escape does nothing. | M | 2, 6 |
+| L1 | High | A failed or disabled script leaves the loading screen over the page and booking links at `#`. | S–M | 2, 3 |
+| B1 | High | A three-person Rp 950,000 trip produces a rounded WhatsApp quote. Multiple price sources can drift. | M | 3, owner decision |
+| S1 | High | Search markup represents three unavailable trips and conflicting regions. Visitors may see incorrect pricing or directions. | M | 3, 6 |
+| W1 | High | Worker installation fails locally. If activation succeeds elsewhere the worker deletes unrelated origin caches. | M | 2 |
+| J1 | Medium | About navigation moves Reviews. Duplicate setup paths and document-wide queries make future changes fragile. | S | 2 |
+| C1 | Medium | Global CSS overrides component and Swiper dimensions. Hidden overflow masks internal clipping. | L | 3, 5 |
+| A1 | Medium | Missing focus indications, heading levels, accessible labels, motion controls and low contrast impede use. | M | 2, 6 |
+| P1 | Medium | Heavy, unsized PNGs, font requests and overlapping hero effects delay content and risk shifts. | M | 4 |
+| S2 | Medium | Canonical, sitemap and social URLs use a redirecting host. Social dimensions are wrong. | S | 6 |
+| D1 | Medium | Four moderate npm entries share a transitive selector parser. No automated test scripts guard updates. | S to monitor | All |
+| H1 | Low | Unused files, repeated markup and speculative comments increase review cost. | S | 2, 3 |
+
+## Business behavior to preserve
+
+`src/components/Packages.astro:27–507,765–833` renders eight cards in this order. The four fixed-price entries start at one passenger, stop at one on decrement, increase independently and have no defined upper bound.
+
+| ID | Display name | IDR per person | State | Observed display at 3 pax |
+|---|---|---:|---|---|
+| 2 | surfin pacitan 3D2N | 2,400,000 | Bookable | Rp 7.2jt |
+| 5 | surfin pacitan 2D1N | 950,000 | Bookable | Rp 2.9jt |
+| 7 | mengarungi laut lepas 2D1N | 1,800,000 | Bookable | Rp 5.4jt |
+| 8 | mengarungi laut lepas 3D2N | 2,700,000 | Bookable | Rp 8.1jt |
+| 4 | INTENSIVE TRIP | Negotiated | Custom WhatsApp inquiry, no counter | — |
+| 3 | Surf Only | 250,000 | Unavailable | — |
+| 6 | One Day Surf | 550,000 | Unavailable | — |
+| 1 | Wediombo Surf & Camp | 750,000 | Unavailable | — |
+
+**B1.** At 390 px, DOM button activations at one, two and three passengers and back to one confirmed all four price paths. For ID 5 the integer calculation gives Rp 2,850,000. The formatter uses one decimal for millions. Both the visible total and decoded draft say `Rp 2.9jt`, which reads as Rp 50,000 more. This is a draft quote, with no evidence of payment collection. Retain the baseline until the owner approves an exact-IDR display and message policy. Do not change base prices or apply a new rounding rule implicitly.
+
+The card heading, price label, initial total, data attribute, client lookup and JSON-LD are maintained separately. Only the data attribute drives multiplication. Lookup prices are unused, ID 6 falls back to “Trip”, and the handler assigns link attributes even to disabled buttons. Those buttons stayed disabled in the test. The custom link remains separate. All four decoded booking drafts targeted `wa.me/6285183001691` with the corresponding name, count and formatted total. Footer uses a leading plus in its URL path, unlike Contact and Packages. Preserve each entry point's message and verify URL normalization independently.
+
+## Navigation and interaction
+
+- **N1.** `src/styles/global.css:95–118,236–252,6141–6215` applies layout and paint containment to the body containing the fixed header. At desktop scroll Y 1200 the header top measured −1200 px. After scrolling back up on mobile to Y 700 the header gained `scroll-up` but the burger top was −680 px. Check containment and clipping before changing the scroll listener. The existing listener is passive.
+- `Header.astro:59–102,193–228` gives both overlay and panel dialog roles. Opening changed the trigger's expanded state, yet the panel retained `aria-hidden="true"`, focus stayed on the burger and Escape left scroll locked. Following Gallery closed the panel and reached `#gallery`. No focus return, background isolation, scroll restoration or breakpoint reset is implemented. The old archive had an Escape handler.
+- **L1.** `Header.astro:4–7,147–161` waits for load plus 500 ms and also arms a two-second timer with further hide timers. Both paths need JavaScript. With JavaScript off, the hit target was `#loading`, hero content opacity was zero and the first booking href was `#`. Restore readable content and one-person links in HTML before enhancing counters and sliders.
+- **J1.** `About.astro:263–317` and `Reviews.astro:390–435` both target `.next-btn` and `.prev-btn`. Reviews controls live outside its Swiper root. With autoplay stopped for isolation, About Next advanced both indices from 0 to 1 at 390 and 1024 px. Package Next moved only Packages. Use local element references for each set of controls.
+- Both sections initialize immediately and subscribe to `astro:page-load`. No client router is mounted, so double initialization on an ordinary load was **not observed**. The extra path would create an ownership problem if routing were added. About imports Autoplay without enabling it and observes parent mutations on static content. Reviews repeats Swiper CSS imports from Layout. Bundle duplication is unproven.
+- `Gallery.astro:305–330` selects every `.hidden-item` in the document and infers state from the first. At 390 px expand and collapse produced 4 → 6 → 4 photos and changed the button label. Preserve scroll-back and the separate desktop composition. Desktop cards offer hover captions and a pointer cursor but no click action or lightbox in this baseline.
+
+## Worker and offline decision
+
+**W1.** `src/pages/index.astro:38–49` registers `/sw.js`. Its contents match `legacy_backup/sw.js` byte for byte. Locally `/`, `/index.html` and the logo returned 200. Four entries returned 404, namely `/styles.css`, `/script.js`, `/img/backgroundhero.png` and `/img/texthero.png`. The [Cache.addAll contract](https://developer.mozilla.org/en-US/docs/Web/API/Cache/addAll) explains the failed installation. The registration promise logged success, yet the fresh browser context had zero registrations after settling and retained `srengenge-static-v1.1.0`. Host rewrite behavior may differ.
+
+Lines 92–106 preserve only `srengenge-v1.1.0`, while writes use `srengenge-static-v1.1.0` and `srengenge-dynamic-v1.1.0`. Activation would delete both and every other cache on the origin. This is a code-path risk, not an observed production deletion. Fetch handlers also lack bounded eviction, origin, method and success checks. Some writes are detached from the event lifetime.
+
+There is no manifest, offline-specific journey, saved booking flow or documented offline requirement in the current site. WhatsApp completion and live Maps need connectivity. An old optimization note mentions fallback, with no acceptance tests. Recommend retirement unless offline browsing is a confirmed need. Keep a same-URL cleanup worker for returning clients and independently handle orphaned cache names. Deleting the script alone leaves an incomplete migration. See Phase 2 for scope, rollback and tests.
+
+## Responsive baseline and CSS
+
+**R1 and C1.** The first sweep used fresh Chrome pages, heights of 844 px for phones and 960 px otherwise, touch emulation through 1024 px, and third-party requests blocked. A second sweep resized with Poppins loaded and Maps blocked. All nine document widths matched their viewports in both sweeps. The table shows local content overflow measured by `scrollWidth − clientWidth` in CSS pixels. Intentional offscreen slides are excluded from those deltas. Root and container clipping means this check alone cannot establish usability.
+
+| Width | Navigation / gallery | About / Packages / Reviews configured slides | Result |
+|---:|---|---|---|
+| 320 | Burger / mobile | auto / auto / 1 | Package price row +18, footer +14. Review footer +78, card +48. |
+| 375 | Burger / mobile | auto / auto / 1 | Review footer +23. |
+| 390 | Burger / mobile | auto / auto / 1 | Review footer +8. Mobile menu and carousel failures reproduced. |
+| 414 | Burger / mobile | auto / auto / 1 | No overflow in sampled price and review rows. Review arrows hidden. |
+| 768 | Burger / desktop | 2 / 2 / 2 | Actual slide widths 720 / 728 / 688 versus Swiper's 348 / 352 / 332. Review arrows hidden. |
+| 1024 | Desktop / desktop | 3 / 3 / 3 | Review footer +42, card +12. About arrow moves Reviews. |
+| 1280 | Desktop / desktop | 4 / 3 / 3 | Sampled rows fit, all four About cards shown and arrows hidden. |
+| 1440 | Desktop / desktop | 4 / 3 / 3 | Sampled rows fit. Desktop Gallery anchor and hover worked. |
+| 1920 | Desktop / desktop | 4 / 3 / 3 | Sampled rows fit. The 1152 px carousel and 1032 px gallery remain capped. |
+
+At **768 px**, six clicks on Next set `isEnd` true. Each click moved 376 px while cards were spaced 752 px apart. The fourth card started at x=30, the fifth at x=782. A single click initially straddled two cards. Keyboard and gesture reachability need separate checks. The global `width: 100% !important` rules at `global.css:4144–4149,4364–4369,4564–4569,4687–4692` compete with the 640 px Swiper breakpoint and the scoped 85% mobile width in `Packages.astro:557–561`. Test the entire 640–1023 interval and both sides of each threshold.
+
+The phone burger measured 40 × 34 px, active passenger controls about 41 × 41 px and package arrows 44 × 44 px. Aim for 44 px actionable areas on primary touch controls. A smaller measurement alone does not establish a WCAG failure. The H1 stays at 11.2 px across all nine widths. Global `.section`, `.container`, `.pax-total` and `.review-card` rules interact with local margins, padding and overflow. At 320 px text wraps within narrow cards, while longer labels and the fixed-width review badge compete with the stars. Keep space for the existing artworks and test longer totals.
+
+PostCSS counted **822 rule blocks, 433 distinct selector strings, 47 media blocks and 427 important declarations** in 119,080 bytes of global CSS. Repetition includes legitimate responsive rules. A comparison to `legacy_backup/styles.css` shows only 82 additions and seven deletions. The following conflicts deserve priority.
+
+- `.btn-outline` is defined at the start and again near line 220. `fadeInUp` appears at 415 and 426, `float` at 1320 and 3142. Body containment and broad overflow hiding at 4015 and 5451 obscure positioning errors.
+- The 768–1023 block at 4310 contains nested maximum-767 rules at 4380 onward that cannot match. `.section.about#review` cannot match the current Reviews section. Old selectors for `.package-card`, `.gallery-expand-btn`, `.contact-cta` and `.review-stars` have no matching current markup. Preserve shared descendants and runtime-generated Swiper states during removal.
+- In one 768 px run through package navigation, Chrome CSS coverage reported 47,124 of 136,898 stylesheet characters used (~34%). Unvisited variants, states and breakpoints remain possible. This is a triage signal only.
+
+## Performance and assets
+
+**P1.** Fresh production output contained 60,170 bytes of HTML, one 136,902-byte stylesheet and seven JS files totaling 102,910 bytes. Local gzip estimates for CSS and JS are 20,089 and 32,681 bytes respectively, excluding inline code and external resources. These are file measurements, not network transfer guarantees.
+
+| Asset group | Evidence | First action |
+|---|---|---|
+| Public images | 34 PNGs, 5,609,654 bytes. All 41 rendered image tags lack explicit width/height and srcset. Some wrappers already reserve space. | Reserve aspect ratios. Generate variants only where useful. |
+| Hero | CSS background `hero1.png` is 1531 × 861 and 871,382 bytes. `herotext1.png` is 701 × 218 and 100,166 bytes. Logo and hero lettering have high priority. | Preserve crop, overlay and transparent lettering. Measure the real candidate before adding preloads. |
+| Section art | Five heading PNGs total 1,161,670 bytes. The 908 × 1088 coconut sticker alone costs 499,143 bytes. | Size to actual slots, preserve alpha and avoid eager loading below the fold. |
+| Gallery | At 390 px, all six expanded images rendered at 153 px wide from 336–479 px originals. At 1440 px, g3 renders at 292 px from a 262 px original. | Retain distinct photo selections. Avoid artificial upscaling. |
+| Unreferenced candidates | `gallery/g2.png`, `gallery/g4.png`, `mobile/m-g1.png` under `public/img` total 719,136 bytes. No source or built page, CSS or JS references. | Check inbound links before deletion. Removing them saves output storage, with no demonstrated page-load savings. |
+
+- **LCP.** In separate local runs with Poppins and without Maps, the last observed candidate before interaction was the hero lettering at 2,132 ms (390) and 2,636 ms (1440). CSS keyframes, AOS and the loading screen overlap. Only three Hero nodes use AOS. Compare a CSS-only entrance with the baseline after removing the blocking loader.
+- **CLS.** No pre-interaction shifts were recorded in those two samples. A separate 390 px fallback-font run recorded one shift of 0.0029. Unsized image art, font swaps and slider initialization remain candidates for investigation under throttling.
+- **INP.** Several main-thread tasks exceeded 50 ms in local traces. They cannot be attributed to a specific handler from these samples. Check tap-to-paint, menu opening, reflow during expand/collapse, review autoplay and counter updates. No representative INP or field percentile was measured.
+- **Fonts.** `Layout.astro:64–67` requests Poppins 300–800 in a blocking external stylesheet with preconnect and swap. The observed loaded weights were 400–800. Check the unused 300 request and About's 900 declaration. Compare a narrower request or local WOFF2 after licensing and visual checks.
+
+## Accessibility, metadata and business verification
+
+**A1.** axe-core 4.14.1 reported the same six rule categories at 390 and 1440 px using WCAG A/AA through 2.2 and best-practice tags. They cover contrast, heading order, visible label mismatch, a nested banner, duplicate banners and landmark uniqueness. Some are best-practice findings. This sample cannot certify [WCAG 2.2 conformance](https://www.w3.org/TR/WCAG22/).
+
+- The page has one H1, a main landmark and section anchors. The Hero is a second banner inside main. Section titles are images without section headings, and cards jump to H3/H4. Wrap existing art in named headings and preserve the artwork. Provide a skip link. Review the mix of Indonesian and English with language overrides where appropriate.
+- The “SURF NOW” name is overridden by “Start surfing adventure”. Active counter buttons expose only signs. About arrows are divs skipped in the 390 px Tab sequence. Gallery expansion lacks state and association. Stickers repeat “Decorative sticker”. Photo text such as “Fun” is generic. Ratings and repeated avatar images need meaningful or decorative treatment.
+- Tabbing at 390 px showed `outline-style: none` on the hero CTA and booking links. See `global.css:143–160,1164–1178`. Provide visible, unclipped focus and ensure offscreen slides cannot silently capture focus.
+- axe measured #999 review dates on white at 2.84:1 and an unavailable badge at 1.92:1. White text against the two primary gradient endpoint colors computes to about 2.24:1 and 2.75:1. Check the composed backgrounds, translucent H1 and image text manually. Use [WCAG contrast criteria](https://www.w3.org/TR/WCAG22/#contrast-minimum) when choosing accessible variations of brand colors.
+- The reduced-motion media rule at 5438 shortens animations and disables CSS smooth scroll. Reviews still reported running autoplay at 390, 1024 and 1440 px under reduced motion. There is no pause control. Gallery explicitly requests smooth scroll on collapse. Review captions and desktop hover information need keyboard and touch equivalents.
+
+**S1.** Owner verification is required before publishing factual changes.
+
+| Evidence | Discrepancy and decision |
+|---|---|
+| `Contact.astro:71–89`, `Footer.astro:42–50`, title and geo tags | Basecamp is described as Pantai Wediombo, Jepitu, Girisubo, Gunung Kidul, DIY 55883. Hero H1, About copy, description, social metadata and JSON-LD use Jawa Tengah. Confirm the official postal address and separate it from Pacitan trip destinations. |
+| `Layout.astro:37–40,81–98`, Contact iframe, Reviews and Footer [Maps link](https://maps.app.goo.gl/RposW3mdifXBTzjD8) | Metadata gives −8.153508, 110.706540. The resolved URL contains a near-identical map center and a place point of −8.1535134, 110.709115 matching the embed. The place identifier agrees. This may be center versus marker. Confirm the correct listing, entrance and meeting point with the owner. |
+| `Layout.astro:97–126` | Parsed JSON-LD describes three offers at Rp 550,000, 750,000 and 250,000, matching the disabled prices. Its range excludes all four fixed-price bookable trips. Confirm entity, hours, payments and offer scope. Exclude unverified claims and never represent the negotiated trip as free. |
+
+**S2.** `astro.config.mjs`, canonical, robots, sitemaps, OG, Twitter and schema use the apex domain. A live HEAD on [the apex site](https://srengengetrip.online/) returned 307 to [www](https://www.srengengetrip.online/), which returned 200. The live [robots file](https://www.srengengetrip.online/robots.txt), [index](https://www.srengengetrip.online/sitemap-index.xml) and [URL set](https://www.srengengetrip.online/sitemap-0.xml) returned 200 and pointed at the apex. Local XML parsed and listed the single root page. Align with the final host after confirming redirect policy. OG declares 1200 × 630 for the 1531 × 861 hero. The layout's description prop is unused. All tested nonempty local fragments resolved.
+
+## Dependencies, maintainability and validation
+
+**D1.** Node 24.22.1 and npm 11.19.1 meet Astro's locked requirements (Node ≥22.23.4, npm ≥9.6.5). `npm ls --depth=0` showed Astro 7.5.2, @astrojs/sitemap 3.7.8, Swiper 12.2.0 and AOS 2.3.4. `npm ls --all` exited 0. All 198 present lockfile package paths matched versions, with no missing required entries. No runtime or lockfile change is proposed.
+
+`npm audit --json` exited **1** with four moderate package entries and zero low, high or critical. `npm ls css-what` traced Astro → SVGO 4.1.0 → css-what 7.0.0, also via css-select 6.0.0. The four affected package entries reflect three underlying notices covering [selector escaping](https://github.com/advisories/GHSA-4x64-245j-54h4), [parser depth](https://github.com/advisories/GHSA-2xp8-p559-r942) and [serializer depth](https://github.com/advisories/GHSA-9j36-46c5-8qff). No user-supplied SVG processing path was found in the static app. Keep build inputs trusted and review compatible upstream updates. The audit proposes Astro 5.15.9. No downgrade, forced fix or override was applied. The historic 21-entry count was supplied, not independently re-run.
+
+**H1.** `legacy_backup/` has identical copies of all 34 PNGs and the worker, plus an earlier HTML site, scripts, CSS, report and Apache config. The archive is useful for comparison and adds no observed request cost. Do not ship its CSP or assume its headers are active. Its performance numbers are estimates. Public favicon files lack explicit page references, but browsers can request the ICO implicitly. Verify branding before pruning.
+
+Examples of unnecessary complexity include the empty inline migration script at `Layout.astro:131–135`, a placeholder CSS comment at `Packages.astro:656`, the double type assertion at 808, repeated SVG badges, multiple “universal” footer fixes, stale 2025 copyright and static relative review dates. These patterns can be identified without inferring who or what authored them. Verify review dates instead of inventing timestamps. The README, package name `violet-visual` and Live Server port also merit housekeeping. Keep historical comparisons distinct from executable assets.
+
+### Validation record
+
+| Check | Phase 1 result |
+|---|---|
+| Build and dependencies | `npm run build` completed with one static page and sitemap. Installed tree checks succeeded. Audit exceptions are recorded above. |
+| Static output | Parsed both sitemap files and JSON-LD, checked local fragment targets, compared public image references, and fetched all seven worker install paths locally. Four worker requests failed. |
+| Browser | External Playwright harness against Chrome 158, all nine widths, focused keyboard, no-script, motion, navigation, package, gallery, coverage and axe checks. Defects recorded above are baseline findings. No packages added to the project. |
+| Git | Clean initial branch. Review scope limited to these two documents. No application, history, dependency, deployment or production changes. |
+| Unexecuted | No repository test, lint or type-check scripts exist. No clean install, independent Astro type check, real devices, Safari/Firefox, screen reader, live WhatsApp handoff, Google rich-result validation, production worker-state sampling, throttled Lighthouse or field Web Vitals. Maps iframe interaction was excluded. |
+
+To reproduce, use an isolated copy of `d667737` with matching dependencies, run `npm run build` and serve only `dist/` on localhost without an HTML fallback for missing files. Use fresh browser contexts for worker tests. Follow the [regression checklist](IMPLEMENTATION_PLAN.md#regression-checklist) and compare the measured states above. The diagnostic harness was temporary. No automated suite has been committed.
