@@ -55,7 +55,7 @@
 
         <!-- Clean Expand Button -->
         <div class="mobile-expand-section">
-          <button class="expand-btn-text" id="mobileExpandBtn">
+          <button class="expand-btn-text" id="mobileExpandBtn" aria-controls="mobileGrid" aria-expanded="false" hidden>
             <span class="btn-text">Load More Photos</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
@@ -173,13 +173,13 @@
   }
 
   /* Hidden Items Logic */
-  .hidden-item {
+  .m-masonry-grid.enhanced .hidden-item {
       display: none; 
       opacity: 0;
       transition: opacity 0.4s ease;
   }
   
-  .hidden-item.show {
+  .m-masonry-grid.enhanced .hidden-item.show {
       display: block;
       opacity: 1;
       animation: fadeIn 0.5s ease forwards;
@@ -206,6 +206,8 @@
       backdrop-filter: blur(5px);
   }
   
+  .expand-btn-text[hidden] { display: none; }
+
   .expand-btn-text:active {
       background: #f5f5f5;
       transform: scale(0.98);
@@ -303,29 +305,21 @@
 </style>
 
 <script>
-  const expandBtn = document.getElementById("mobileExpandBtn");
-  const hiddenItems = document.querySelectorAll(".hidden-item");
-  const btnText = expandBtn?.querySelector(".btn-text");
+  const grid = document.getElementById("mobileGrid");
+  const button = document.getElementById("mobileExpandBtn");
+  const label = button?.querySelector(".btn-text");
 
-  if (expandBtn && hiddenItems.length > 0) {
-    expandBtn.addEventListener("click", () => {
-      // Check if the first hidden item is currently visible
-      const isExpanded = hiddenItems[0].classList.contains("show");
-      
-      if (!isExpanded) {
-        // Expand: Show all hidden items
-        hiddenItems.forEach(item => item.classList.add("show"));
-        expandBtn.classList.add("expanded");
-        if(btnText) btnText.textContent = "Close Gallery";
-      } else {
-        // Collapse: Hide all hidden items
-        hiddenItems.forEach(item => item.classList.remove("show"));
-        expandBtn.classList.remove("expanded");
-        if(btnText) btnText.textContent = "Load More Photos";
-        
-        // Scroll back to gallery top
-        document.getElementById("gallery")?.scrollIntoView({ behavior: 'smooth' });
-      }
+  if (grid && button && label) {
+    const photos = grid.querySelectorAll(".hidden-item");
+    button.addEventListener("click", () => {
+      const expand = button.getAttribute("aria-expanded") !== "true";
+      photos.forEach(photo => photo.classList.toggle("show", expand));
+      button.classList.toggle("expanded", expand);
+      button.setAttribute("aria-expanded", String(expand));
+      label.textContent = expand ? "Close Gallery" : "Load More Photos";
+      if (!expand) document.getElementById("gallery")?.scrollIntoView();
     });
+    grid.classList.add("enhanced");
+    button.hidden = false;
   }
 </script>

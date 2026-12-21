@@ -565,7 +565,7 @@ const wediombo = 750_000;
   /* Mobile: Force slide width for centering + peek */
   @media (max-width: 639px) {
     .swiper-slide {
-        width: 85% !important; /* Shows ~7.5% of neighbors */
+        width: 85%; /* Shows ~7.5% of neighbors */
     }
   }
 
@@ -726,57 +726,33 @@ const wediombo = 750_000;
 
 <script>
   import Swiper from "swiper";
-  import { Navigation, Pagination } from "swiper/modules";
+  import "swiper/css/a11y";
+  import { A11y, Navigation, Pagination } from "swiper/modules";
 
-  // Swiper Init
-  new Swiper(".packages-swiper", {
-    modules: [Navigation, Pagination],
-    loop: false,
-    grabCursor: true,
-    autoplay: false,
-    autoHeight: false, 
-    
-    // Core Mobile Layout: Auto width + Centered
-    slidesPerView: "auto",
-    centeredSlides: true,
-    spaceBetween: 20,
-    // centeredSlidesBounds removed to ensure first slide is centered
-    
-    pagination: {
-      el: ".packages-pagination",
-      type: "progressbar",
-      clickable: true,
-    },
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-    breakpoints: {
-      // Tablet - Grid
-      640: { 
-        slidesPerView: 2, 
-        spaceBetween: 24, 
-        centeredSlides: false 
+  const slider = document.querySelector<HTMLElement>(".packages-swiper");
+  if (slider) {
+    new Swiper(slider, {
+      modules: [Navigation, Pagination, A11y],
+      a11y: { nextSlideMessage: "Next package", prevSlideMessage: "Previous package" },
+      grabCursor: true,
+      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
+      slidesPerView: "auto",
+      centeredSlides: true,
+      spaceBetween: 20,
+      pagination: {
+        el: document.querySelector<HTMLElement>("#packages .packages-pagination"),
+        type: "progressbar",
       },
-      // Desktop - Grid
-      1024: { 
-        slidesPerView: 3, 
-        spaceBetween: 32,
-        centeredSlides: false
+      navigation: {
+        nextEl: slider.querySelector<HTMLElement>(".swiper-button-next"),
+        prevEl: slider.querySelector<HTMLElement>(".swiper-button-prev"),
       },
-    },
-    on: {
-      init: function (swiper) {
-        const prev = swiper.navigation.prevEl;
-        const next = swiper.navigation.nextEl;
-        if (prev)
-          prev.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>`;
-        if (next)
-          next.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>`;
+      breakpoints: {
+        640: { slidesPerView: 2, spaceBetween: 24, centeredSlides: false },
+        1024: { slidesPerView: 3, spaceBetween: 32, centeredSlides: false },
       },
-    },
-  });
-
+    });
+  }
 </script>
 
 <script>

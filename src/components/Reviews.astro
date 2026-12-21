@@ -159,13 +159,15 @@
       </div>
       
       <!-- Custom Navigation Buttons -->
-      <button class="nav-btn prev-btn" aria-label="Previous">
+      <button class="nav-btn prev-btn" aria-label="Previous review">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
       </button>
-      <button class="nav-btn next-btn" aria-label="Next">
+      <button class="nav-btn next-btn" aria-label="Next review">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" /></svg>
       </button>
     </div>
+
+    <button class="review-motion" hidden>Pause reviews</button>
 
     <!-- Review CTA -->
     <div class="review-cta">
@@ -251,7 +253,13 @@
     object-fit: cover;
   }
 
+  .reviewer-name, .review-date {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
   .reviewer-meta {
+    min-width: 0;
     display: flex;
     flex-direction: column;
   }
@@ -285,6 +293,8 @@
 
   .card-footer {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
     border-top: 1px solid #f0f0f0;
@@ -354,6 +364,20 @@
 
   .nav-btn svg { width: 20px; height: 20px; }
 
+  .review-motion {
+    display: block;
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 0 16px;
+    border: 1px solid #ed9a55;
+    border-radius: 22px;
+    background: white;
+    color: var(--text-dark);
+    cursor: pointer;
+  }
+
+  .review-motion[hidden] { display: none; }
+
   /* CTA */
   .review-cta {
     text-align: center;
@@ -382,55 +406,53 @@
 
   @media (max-width: 768px) {
     .reviews-slider-wrapper { padding: 0; }
-    .nav-btn { display: none; } /* Hide buttons on mobile, swipe is better */
+    .review-card { padding-inline: 16px; }
+    .card-header { gap: 10px; }
+    .prev-btn { left: -12px; }
+    .next-btn { right: -12px; }
     .reviews-swiper { padding: 10px 20px 40px !important; }
   }
 </style>
 
 <script>
-  import Swiper from 'swiper';
-  import { Navigation, Autoplay } from 'swiper/modules';
-  import 'swiper/css';
-  import 'swiper/css/navigation';
+  import Swiper from "swiper";
+  import { Navigation, Autoplay } from "swiper/modules";
 
-  const initSwiper = () => {
-    new Swiper('.reviews-swiper', {
+  const reviews = document.getElementById("review");
+  const slider = reviews?.querySelector<HTMLElement>(".reviews-swiper");
+  const motion = reviews?.querySelector<HTMLButtonElement>(".review-motion");
+  if (reviews && slider && motion) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const swiper = new Swiper(slider, {
       modules: [Navigation, Autoplay],
       loop: true,
-      speed: 800,
-      spaceBetween: 24,
+      speed: reduced.matches ? 0 : 800,
+      spaceBetween: 20,
       grabCursor: true,
-      // Ensure all slides are equal height
-      autoHeight: false, 
-      autoplay: {
-        delay: 5000,
-        disableOnInteraction: false,
-      },
+      autoplay: { enabled: !reduced.matches, delay: 5000, disableOnInteraction: false },
       navigation: {
-        nextEl: ".next-btn",
-        prevEl: ".prev-btn",
+        addIcons: false,
+        nextEl: reviews.querySelector<HTMLElement>(".next-btn"),
+        prevEl: reviews.querySelector<HTMLElement>(".prev-btn"),
       },
       breakpoints: {
-        // Mobile
-        0: { 
-          slidesPerView: 1, 
-          spaceBetween: 20 
-        },
-        // Tablet / iPad (Portrait)
-        640: { 
-          slidesPerView: 2, 
-          spaceBetween: 24,
-          centeredSlides: false /* Prevent misalignment */
-        },
-        // iPad Pro / Desktop
-        1024: { 
-          slidesPerView: 3, 
-          spaceBetween: 24 
-        },
-      }
+        640: { slidesPerView: 2, spaceBetween: 24 },
+        1024: { slidesPerView: 3, spaceBetween: 24 },
+      },
     });
-  };
 
-  initSwiper();
-  document.addEventListener('astro:page-load', initSwiper);
+    const updateMotion = () => {
+      swiper.params.speed = reduced.matches ? 0 : 800;
+      if (reduced.matches) swiper.autoplay.stop();
+      motion.hidden = reduced.matches;
+      motion.textContent = swiper.autoplay.running ? "Pause reviews" : "Play reviews";
+    };
+    motion.addEventListener("click", () => {
+      if (swiper.autoplay.running) swiper.autoplay.stop();
+      else swiper.autoplay.start();
+      updateMotion();
+    });
+    reduced.addEventListener("change", updateMotion);
+    updateMotion();
+  }
 </script>

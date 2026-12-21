@@ -704,7 +704,8 @@ h6 {
 .about {
   background: transparent;
   position: relative;
-  overflow: visible;
+  /* Keep the offscreen slide inside its section without clipping vertical artwork. */
+  overflow-x: clip;
 }
 
 .about::before {
@@ -749,7 +750,7 @@ h6 {
 
 .about-sticker-2 {
   top: -10px;
-  right: -4%;
+  right: clamp(-4%, (1200px - 100vw) / 2, 0px);
   max-width: 100%;
   width: auto;
   height: 250px;
@@ -864,6 +865,24 @@ h6 {
     position: absolute !important;
     pointer-events: none !important;
   }
+}
+
+/* Keep every card in reading order until each carousel is enhanced. */
+.swiper:not(.swiper-initialized) .swiper-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+
+.swiper:not(.swiper-initialized) .swiper-wrapper .swiper-slide {
+  width: 100%;
+  min-width: 0;
+}
+
+.swiper:not(.swiper-initialized) .swiper-nav-button,
+.swiper:not(.swiper-initialized) .swiper-nav-btn,
+.reviews-slider-wrapper:not(:has(.swiper-initialized)) .nav-btn {
+  display: none !important;
 }
 
 /* Swiper Styles */
@@ -3960,7 +3979,6 @@ h6 {
     display: flex;
     justify-content: center;
     align-items: stretch;
-    width: 100% !important;
     flex-shrink: 0;
     padding: 0 15px;
     box-sizing: border-box;
@@ -4177,7 +4195,6 @@ h6 {
   }
 
   .about .swiper-slide {
-    width: 100% !important;
     display: flex;
     justify-content: center;
     align-items: stretch;
@@ -4376,15 +4393,6 @@ h6 {
     align-items: stretch;
   }
 
-  .reviews-swiper .swiper-slide {
-    width: 100% !important;
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    padding: 0 15px;
-    box-sizing: border-box;
-  }
-
   .review-card {
     width: 100%;
     max-width: 320px;
@@ -4497,15 +4505,6 @@ h6 {
   .reviews-swiper .swiper-wrapper {
     display: flex;
     align-items: stretch;
-  }
-
-  .reviews-swiper .swiper-slide {
-    width: 100% !important;
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    padding: 0 20px;
-    box-sizing: border-box;
   }
 
   .review-card {

@@ -82,12 +82,12 @@
         </div>
 
         <!-- Navigation -->
-        <div class="swiper-nav-btn prev-btn">
+        <button class="swiper-nav-btn prev-btn" aria-label="Previous About slide">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-        </div>
-        <div class="swiper-nav-btn next-btn">
+        </button>
+        <button class="swiper-nav-btn next-btn" aria-label="Next About slide">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-        </div>
+        </button>
       </div>
       
       <div class="swiper-pagination-container">
@@ -194,6 +194,7 @@
 
   /* Custom Navigation Buttons */
   .swiper-nav-btn {
+    border: 0;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -231,7 +232,7 @@
   
   /* Mobile (Default) */
   .swiper-slide {
-    width: 85%; /* Peek effect */
+    width: 100%;
   }
 
   /* Tablet (iPad Portrait & Landscape) */
@@ -251,8 +252,8 @@
 
   @media (max-width: 1024px) {
       .swiper-nav-btn {
-          width: 40px;
-          height: 40px;
+          width: 44px;
+          height: 44px;
       }
       .prev-btn { left: -10px; }
       .next-btn { right: -10px; }
@@ -261,58 +262,30 @@
 </style>
 
 <script>
-  import Swiper from 'swiper';
-  import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+  import Swiper from "swiper";
+  import { Navigation, Pagination } from "swiper/modules";
 
-  const initSwiper = () => {
-    new Swiper('.about-swiper', {
-      modules: [Navigation, Pagination, Autoplay],
-      loop: false, /* No loop for cleaner edge behavior on desktop */
+  const about = document.querySelector<HTMLElement>(".about-swiper");
+  if (about) {
+    new Swiper(about, {
+      modules: [Navigation, Pagination],
       spaceBetween: 20,
+      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
       grabCursor: true,
-      observer: true, 
-      observeParents: true,
-      
-      // Default: Mobile View
-      slidesPerView: "auto",
-      centeredSlides: true,
-      
       pagination: {
-        el: ".about-pagination",
+        el: document.querySelector<HTMLElement>("#about .about-pagination"),
         type: "progressbar",
       },
-      
       navigation: {
-        nextEl: ".next-btn",
-        prevEl: ".prev-btn",
+        addIcons: false,
+        nextEl: about.querySelector<HTMLElement>(".next-btn"),
+        prevEl: about.querySelector<HTMLElement>(".prev-btn"),
       },
-
       breakpoints: {
-        // Tablet (iPad Mini, iPad Air, etc)
-        640: {
-          slidesPerView: 2,
-          spaceBetween: 24,
-          centeredSlides: false, /* Left allow align */
-        },
-        // Desktop / iPad Pro Landscape
-        1024: {
-          slidesPerView: 3, 
-          spaceBetween: 32,
-          centeredSlides: false,
-        },
-        // Large Desktop
-        1280: {
-          slidesPerView: 4, /* Show all 4 if space permits, or 3.5 */
-          spaceBetween: 32,
-          centeredSlides: false,
-        }
-      }
+        640: { slidesPerView: 2, spaceBetween: 24 },
+        1024: { slidesPerView: 3, spaceBetween: 32 },
+        1280: { slidesPerView: 4, spaceBetween: 32 },
+      },
     });
-  };
-
-  // Run on load
-  initSwiper();
-  
-  // Re-init on astro page swap if needed (view transitions)
-  document.addEventListener('astro:page-load', initSwiper);
+  }
 </script>

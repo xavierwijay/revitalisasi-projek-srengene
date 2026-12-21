@@ -70,6 +70,23 @@ check(async ({ context }) => {
     await tab.waitForURL('**/#footer-nav');
     await tab.locator('.footer-nav-links a[href="#packages"]').click();
     await tab.waitForURL('**/#packages');
+    assert.equal(await tab.locator('.m-card:visible').count(), 6);
+    assert.equal(await tab.locator('#mobileExpandBtn:visible').count(), 0);
+    assert.equal(await tab.locator('.swiper button.swiper-nav-button:visible').count(), 0);
+    for (const width of [320, 768, 1440]) {
+      await tab.setViewportSize({ width, height: 900 });
+      const boxes = await tab.locator('.pkg-card').evaluateAll(cards => cards.map(el => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }));
+      assert.equal(boxes.length, 8);
+      for (const [i, box] of boxes.entries()) {
+        assert.ok(box.left >= 0 && box.right <= width && box.bottom > box.top, JSON.stringify(box));
+        for (const other of boxes.slice(0, i)) {
+          assert.ok(box.left >= other.right || box.top >= other.bottom, 'Fallback cards overlap');
+        }
+      }
+    }
     await fallback.close();
     console.log('OK fallback', javaScriptEnabled ? 'modules unavailable' : 'JS disabled');
   }
