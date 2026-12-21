@@ -16,6 +16,25 @@ check(async ({ context }) => {
     const cards = page.locator('.pkg-card');
     assert.deepEqual(await cards.evaluateAll(els => els.map(el => el.dataset.id)),
       ['2', '5', '7', '8', '4', '3', '6', '1']);
+    assert.deepEqual(await cards.evaluateAll(els => els.map(el => [
+      el.querySelector('.pkg-title').textContent,
+      el.querySelector('.amount').textContent,
+      el.querySelector('.duration').textContent,
+      el.querySelectorAll('.pkg-features li').length,
+      el.querySelector('a.book-btn') ? 'fixed' : el.querySelector('a.intensive-btn') ? 'custom' : 'unavailable',
+    ])), [
+      ['surfin pacitan 3D2N', '2.4jt', '/ 3D2N', 6, 'fixed'],
+      ['surfin pacitan 2D1N', '950K', '/ 2D1N', 6, 'fixed'],
+      ['mengarungi laut lepas 2D1N', '1.8jt', '/ 2D1N', 6, 'fixed'],
+      ['mengarungi laut lepas 3D2N', '2.7jt', '/ 3D2N', 6, 'fixed'],
+      ['INTENSIVE TRIP', 'Custom', 'Flexible', 5, 'custom'],
+      ['Surf Only', '250K', '/ Session', 5, 'unavailable'],
+      ['One Day Surf', '550K', '/ 1 Day', 5, 'unavailable'],
+      ['Wediombo Surf & Camp', '750K', '/ 2D1N', 6, 'unavailable'],
+    ]);
+    assert.deepEqual(await page.locator('.unavailable-card .pax-total').allTextContents(),
+      ['Rp 250.000', 'Rp 550.000', 'Rp 750.000']);
+    assert.equal(await page.locator('.intensive-package .pax-controls').count(), 0);
     for (const [id, name, price] of bookable) {
       const card = page.locator('.pkg-card[data-id="' + id + '"]');
       const result = await card.evaluate((el, enabled) => {

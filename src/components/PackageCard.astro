@@ -1,0 +1,242 @@
+---
+import type { TripPackage } from "../data/packages";
+import { bookingURL, formatIDR, formatUnitPrice } from "../lib/booking";
+
+interface Props {
+  trip: TripPackage;
+}
+
+const { trip } = Astro.props;
+const unavailable = trip.status === "unavailable";
+---
+
+<div
+  class:list={["pkg-card", { "intensive-package": trip.status === "custom", "unavailable-card": unavailable }]}
+  data-id={trip.id}
+  data-base-price={trip.price}
+  data-booking={trip.status === "fixed" ? trip.name : undefined}
+>
+  {unavailable && (
+    <div class="unavailable-overlay">
+      <span class="unavailable-badge">Unavailable</span>
+    </div>
+  )}
+  <div class="pkg-header">
+    <h3 class="pkg-title">{trip.name}</h3>
+    <div class="pkg-price-box">
+      {trip.status !== "custom" && <span class="currency">Rp</span>}
+      <span class="amount">{trip.status === "custom" ? "Custom" : formatUnitPrice(trip.price)}</span>
+      <span class="duration">{trip.status === "custom" ? trip.duration : `/ ${trip.duration}`}</span>
+    </div>
+  </div>
+  <div class="pkg-body">
+    <ul class="pkg-features">
+      {trip.features.map(({ icon, text }) => (
+        <li>
+          <span class="icon">{icon}</span>
+          <span class="text">{text}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="pkg-footer">
+      {trip.status === "custom" ? (
+        <>
+          <div class="custom-pax-info"><p>{trip.description}</p></div>
+          <a
+            class="btn btn-primary intensive-btn"
+            href={`https://wa.me/6285183001691?text=${trip.inquiry}`}
+            target="_blank"
+            rel="noopener"
+          >Chat to Discuss</a>
+        </>
+      ) : (
+        <>
+          <div class="pax-control-wrapper">
+            <span class="pax-label">Pax</span>
+            <div class="pax-controls">
+              <button class="pax-btn decrease" aria-label={`Decrease pax for ${trip.name}`} disabled>-</button>
+              <span class="pax-number">1</span>
+              <button class="pax-btn increase" aria-label={`Increase pax for ${trip.name}`} disabled>+</button>
+            </div>
+          </div>
+          <div class="pax-total-box">
+            <span class="label">Total Price</span>
+            <span class="value pax-total" aria-live="polite">{formatIDR(trip.price)}</span>
+          </div>
+          {unavailable ? (
+            <button class="btn btn-primary book-btn" disabled>Unavailable</button>
+          ) : (
+            <a
+              class="btn btn-primary book-btn"
+              href={bookingURL(trip.name, 1, trip.price)}
+              target="_blank"
+              rel="noopener"
+            >Book Now</a>
+          )}
+        </>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Card Design */
+  .pkg-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    height: 100%;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Desktop Hover - Toned down */
+  @media(min-width: 1024px) {
+    .pkg-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px rgba(237, 154, 85, 0.1);
+    }
+  }
+
+  /* Header */
+  .pkg-header {
+    background: linear-gradient(135deg, #ed9a55 0%, #e67e22 100%);
+    color: white;
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    border-bottom-left-radius: 50% 20px;
+    border-bottom-right-radius: 50% 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Ensure header takes enough space for 2-line titles to align others */
+    min-height: 180px;
+  }
+
+  .intensive-package .pkg-header {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  }
+
+  .pkg-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 12px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    line-height: 1.2;
+    min-height: 3.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: capitalize;
+  }
+
+  .pkg-price-box {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .pkg-price-box .currency { font-size: 1rem; font-weight: 500; opacity: 0.9; }
+  .pkg-price-box .amount { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+  .pkg-price-box .duration { font-size: 0.875rem; font-weight: 500; opacity: 0.8; }
+  .pkg-body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+  .pkg-features { list-style: none; padding: 0; margin: 0 0 24px; flex: 1; }
+  .pkg-features li { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: #4b5563; font-size: 0.95rem; text-align: left; }
+  .pkg-features .icon { font-size: 1.2rem; min-width: 24px; text-align: center; }
+  .pkg-features .text { line-height: 1.4; }
+  .pkg-footer { border-top: 1px solid #f3f4f6; padding-top: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
+  .pax-control-wrapper { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; align-items: center; }
+  .pax-label { font-weight: 600; color: #374151; font-size: 0.9rem; }
+  .pax-controls { display: flex; gap: 6px; align-items: center; background: #f3f4f6; border-radius: 12px; padding: 4px; }
+  .pax-btn { width: 40px; height: 40px; border: none; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #ed9a55; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); transition: transform 0.1s; font-size: 1.15rem; }
+  .pax-btn:hover { transform: scale(1.1); }
+  .pax-btn:active { transform: scale(0.95); }
+  .pax-number { width: 32px; text-align: center; font-weight: 700; color: #1f2937; }
+  .pax-total-box { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; background: #fff7ed; padding: 12px 16px; border-radius: 12px; border: 1px solid #ffedd5; }
+  .pax-total-box .label { font-size: 0.85rem; color: #9a3412; font-weight: 500; }
+  .pax-total-box .value { margin: 0; padding: 6px 8px; font-size: 1rem; overflow-wrap: anywhere; color: #451c03; font-weight: 800; }
+  .custom-pax-info { text-align: center; background: #f0f9ff; padding: 12px; border-radius: 12px; color: #0369a1; font-size: 0.9rem; border: 1px solid #e0f2fe; }
+  .book-btn { width: 100%; justify-content: center; padding: 14px; font-size: 1rem; margin-top: 4px; }
+
+  .pkg-footer .btn { min-width: 0; white-space: normal; }
+  @media (max-width: 375px) {
+    .pkg-body, .pkg-header { padding-inline: 14px; }
+    .pkg-footer .intensive-btn { padding-inline: 8px; }
+  }
+
+  /* Unavailable Card */
+  .unavailable-card {
+    filter: grayscale(100%);
+    opacity: 0.65;
+    pointer-events: none;
+    position: relative;
+  }
+
+  .unavailable-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(200, 200, 200, 0.15);
+    border-radius: 24px;
+    pointer-events: none;
+  }
+
+  .unavailable-badge {
+    background: #6b7280;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .book-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+  import { bookingURL, formatIDR } from "../lib/booking";
+
+  // Astro bundles this script once, regardless of the number of rendered cards.
+  document.querySelectorAll<HTMLElement>("[data-booking]").forEach(card => {
+    const name = card.dataset.booking;
+    const price = Number(card.dataset.basePrice);
+    const link = card.querySelector<HTMLAnchorElement>("a.book-btn");
+    const quantity = card.querySelector(".pax-number");
+    const total = card.querySelector(".pax-total");
+    const decrease = card.querySelector<HTMLButtonElement>(".decrease");
+    const increase = card.querySelector<HTMLButtonElement>(".increase");
+    if (!name || !price || !link || !quantity || !total || !decrease || !increase) return;
+
+    let count = 1;
+    const update = (next: number) => {
+      count = Math.max(1, next);
+      quantity.textContent = String(count);
+      total.textContent = formatIDR(price * count);
+      link.href = bookingURL(name, count, price);
+      decrease.disabled = count === 1;
+    };
+
+    increase.addEventListener("click", () => update(count + 1));
+    decrease.addEventListener("click", () => update(count - 1));
+    increase.disabled = false;
+  });
+</script>
