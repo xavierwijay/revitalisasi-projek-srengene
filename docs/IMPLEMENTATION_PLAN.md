@@ -1,18 +1,18 @@
 # Srengenge Surf Trip implementation plan
 
-**Proposed for approval · 22 December 2026 · baseline `d667737`**
+**Phase 2 review · 22 December 2026 · baseline `d667737`**
 
-Phase 1 ends with this plan and the [technical audit](TECHNICAL_AUDIT.md). No application changes are authorized yet. All checkpoints below are proposals.
+The approved technical cleanup is complete on the local branch. See the [technical audit](TECHNICAL_AUDIT.md) for results. Phases 3–6 remain proposals. Phase 3 requires separate approval.
 
 ## Decisions and boundaries
 
 Keep a one-page static Astro 7.5.2 site, existing section order, orange and sand palette, Poppins, illustrated navigation, sticker artwork, gallery compositions, package roster and WhatsApp flow. Preserve the current English and Indonesian content unless an accessibility or factual correction is approved. No framework, CMS, client router, generalized state store or new runtime dependency is needed.
 
-| Decision | Recommendation | Until confirmed |
+| Topic | Decision or recommendation | Status |
 |---|---|---|
-| Approval to implement | Start with Phase 2, including narrow fixes for blocked navigation and unreachable offers. | Stop after the two Phase 1 documents. |
-| Offline use | Retire the worker safely. The current inquiry flow requires connectivity. | Treat retirement as a specific part of Phase 2 approval. If offline use is required, define content, freshness, expiry and offline expectations before designing a replacement. |
-| ID 5 rounding | Use exact rupiah in booking drafts and unambiguous totals when compact formatting loses value. Three passengers would be Rp 2,850,000. | Preserve the current `Rp 2.9jt` output in regression fixtures. Keep integer multiplication and current prices unchanged. |
+| Approval to implement | Phase 2 only. | Local work complete. Stop for review. |
+| Offline use | Retire the worker safely. The current inquiry flow requires connectivity. | Approved and implemented locally. |
+| Calculated totals | Use exact Indonesian rupiah amounts in cards and drafts. ID 5 × 3 is Rp 2.850.000. | Approved and tested. Unit prices unchanged. |
 | Business facts | Owner to confirm basecamp postal region, Maps listing and pin, pickup location versus destination, public name, hours, payments and availability. | Keep discrepancies documented. Do not publish guessed facts, invented review dates or new map coordinates. |
 | Canonical origin | Prefer the currently observed final host, `https://www.srengengetrip.online/`, once the redirect policy is confirmed. | No DNS, redirect, hosting or production changes. |
 
@@ -36,32 +36,39 @@ Use native elements and Astro-processed scripts. Initialize once against each se
 
 Use lowercase, hyphenated component classes, `data-*` for script hooks and native attributes for state. Retain existing fragment IDs. Build on the existing color variables with semantic text, action, surface, spacing, font size, line height, radius, gutter and maximum-width tokens. Use bounded fluid sizing for headings and spacing. Define named breakpoint values for Swiper and document matching literal CSS queries alongside them. CSS custom properties cannot be substituted directly into ordinary media query conditions. Start from existing content thresholds, including 640, 768, 1024 and 1280 px, and keep Contact's 900 px switch if measurements support it.
 
-## Phase 2 — Restore core behavior and remove verified remnants
+## Phase 2 — Technical cleanup
 
-**Priority 1 · W1, L1, J1, N1, R1, H1**
+**Implemented locally. Awaiting review before Phase 3.** The approved change to exact totals replaces the earlier proposal to keep compact totals. The [audit results](TECHNICAL_AUDIT.md#phase-2-results) include actual checks, limitations and before/after measurements.
 
-1. **`test: capture package and navigation baselines`** — Record the audited card order, counts, expected messages, section anchors, menu states and gallery behavior. Use the available external browser runner and built-in assertions. Label known failures as reproductions, keeping them visible until fixed.
-2. **`fix: retire legacy worker and clear owned caches`** — Remove permanent registration. Serve a small self-retiring script at the exact old `/sw.js` path and scope. Use immediate activation for the cleanup update, await deletions during activation, add no fetch handler and [unregister that registration](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister). Keep user tabs and unsent bookings intact.
-   - On normal page load, perform temporary, feature-detected cleanup for orphan caches and existing registrations. Check exact origin, root scope and the script URL of active, installing and waiting workers. Leave unrelated or ambiguous registrations intact. Avoid recreating the old registration. Do not enumerate and erase arbitrary storage.
-   - Allowlist only `srengenge-static-v1.1.0`, `srengenge-dynamic-v1.1.0` and the reserved `srengenge-v1.1.0`. Avoid broad prefix deletion. Handle unavailable storage without blocking navigation. Keep the transition route available for infrequent visitors and allow revalidation. Remove temporary logic only after a later review of returning-client evidence.
-   - Simulate the legacy state on an isolated localhost origin with a benign controlling fixture. Test a fresh profile, orphan cache, controlled tab, multiple tabs, repeated visits, unrelated cache and unrelated worker scope. Check again after closing controlled clients and reopening. The old worker may remain associated with an open document until navigation.
-3. **`fix: keep content and navigation available during startup`** — Remove the blocking loading dependency and duplicate timers. Make hero and section content visible by default. Correct body containment and clipping. Preserve intended scroll-direction behavior. Implement a single coherent menu with focus entry, Escape, close, scroll restoration and breakpoint reset. Keep anchor destinations visible.
-4. **`fix: isolate sliders and restore tablet package access`** — Scope controls and gallery queries, remove redundant initialization paths, and correct only the global widths blocking Swiper. Preserve normal review movement and package order. Offer an accessible way to reach content when slider scripts fail. Leave wider styling changes for Phase 5.
-5. **`chore: prune verified migration leftovers`** — Remove empty scripts, superseded references and selectors proven unused across states. Check inbound references before removing the three unused PNG candidates. Preserve old public URLs when external use is unknown. Keep the archive outside the output and defer any decision to delete historical material.
+| Commit | Outcome | Local verification |
+|---|---|---|
+| `f794ff2` | Preserved the approved audit and implementation plan. | Production build and initial dependency inventory. |
+| `b5f5bf1` | Removed permanent registration. Retained a same-path retirement worker and added page-side orphan cleanup. | Fresh, orphan, two-tab return, independent worker update and unrelated root. |
+| `ca32509` | Removed the loading gate. Restored fixed navigation, added a native dialog and a fallback link to footer navigation. | Keyboard, backdrop, scroll restoration, anchor navigation, resize and module failure. |
+| `a76fc46` | Formatted exact IDR totals and initial and updated WhatsApp URLs. Preserved compact advertised unit labels and all prices. | Four packages, five passenger quantities, decrement floor, independent counts, disabled and custom paths, no-script drafts. |
+| `a25df32` | Isolated each Swiper, corrected width conflicts, added progressive gallery and slider fallbacks, keyboard controls and review motion settings. | Nine widths, swipes, button input, Tab order, gallery and motion checks. |
+| `60026c1` | Removed obsolete gallery selectors and let Swiper position the package arrows. | Rebuilt, compared output, reran width and interaction checks. |
 
-**Exit criteria** — No missing legacy precache requests. A fresh visit creates no worker. Returning test profiles lose only owned registrations and caches after the transition. No reload loop, scroll lock or duplicate action. At 768 px every package, including Intensive Trip, is reachable. About controls never move Reviews. A failed script leaves content and a contact path available. Package messages match the baseline.
+### Worker migration and rollback
 
-**Rollback** — Revert individual local commits in reverse dependency order. Keep the worker retirement isolated from unrelated rollbacks. Reinstating the cache-deleting worker is unsafe. Deleted caches cannot be restored by Git. Use an inert same-path cleanup script as the recovery path if a future rollout encounters trouble.
+- The legacy URL must continue to serve the retiring worker as JavaScript at `/sw.js` with revalidation possible. It activates without waiting for old tabs to close, performs no fetch interception and unregisters itself. Page code checks the root scope and exact script URL of every present worker before unregistering a legacy registration. It also removes orphan caches after a failed installation. Both paths limit deletion to `srengenge-v1.1.0`, `srengenge-static-v1.1.0` and `srengenge-dynamic-v1.1.0`.
+- A future release owner should verify headers, worker scope and returning profiles separately on each previously used origin. No forced reload is issued. Existing open pages can retain an old controller until navigation. Keep the cleanup endpoint available for infrequent visitors. Reassess page cleanup only when there is evidence that older registrations have expired.
+- Revert individual local checkpoints in reverse dependency order if needed. Keep worker retirement separate from unrelated rollbacks. Git cannot restore deleted cache contents. Never reintroduce the original origin-wide deletion logic.
+- No unused public PNGs were removed. Three files lack local references, but historical external links could not be ruled out. No archive deletion is proposed.
+
+### Review gate
+
+Phase 2 addresses W1, L1, N1, R1, J1 and the B1 calculation issue. It reduces C1, A1 and H1. Remaining duplication in card markup, long-term design tokens, performance work, broader accessibility checks and search metadata stay in later phases. Preserve the exact total behavior and reuse the committed checks. A full package catalog and a shared card component have not been introduced.
 
 ## Phase 3 — Consolidate data and component ownership
 
 **Priority 2 · B1, C1, H1, S1**
 
-1. **`refactor: render packages and booking links from one catalog`** — Transcribe all eight records unchanged. Keep features, casing, labels, durations and display order. Derive initial totals, data attributes and a one-person WhatsApp URL at build time. Use a pure integer total and separate formatter. Send the exact existing draft format until a pricing decision is recorded. Disable or hide enhanced controls until usable. Avoid any link on unavailable cards.
+1. **`refactor: render packages and booking links from one catalog`** — Transcribe all eight records unchanged. Keep features, casing, labels, durations and display order. Derive initial totals, data attributes and a one-person WhatsApp URL at build time. Use a pure integer total and separate formatter. Reuse Phase 2's `formatIDR` and `bookingURL` helpers to preserve exact quotes. Disable or hide enhanced controls until usable. Avoid any link on unavailable cards.
 2. **`refactor: share verified business and repeated section data`** — Consolidate contact destinations while retaining per-entry messages. Render duplicate nav links from a common list. Extract repeated review markup and icons where beneficial. Keep owner-dependent fields pending and metadata corrections in Phase 6.
 3. **`refactor: scope section styles and introduce layout tokens`** — Move one section at a time, comparing computed styles and screenshots at each step. Remove one obsolete rule family only after checking markup, dynamic classes, hover, focus, autoplay and breakpoints. Separate vendor overrides from base styles. Preserve public class hooks where needed.
 
-**Exit criteria** — One price source drives each card, initial URL, client calculation and subsequent eligible offer generation. Tests cover all eight states, minimum one, 1/2/3/5/10 passengers, repeated increments, independent counters and decoded URLs. In particular, ID 5 × 3 remains explicitly covered. The custom path has no zero-price offer. With scripts disabled the initial inquiry links work. Global rule and `!important` counts fall from the baseline without replacing them with equivalent local overrides. No unapproved visual change.
+**Exit criteria** — One price source drives each card, initial URL, client calculation and subsequent eligible offer generation. Tests cover all eight states, minimum one, 1/2/3/5/10 passengers, repeated increments, independent counters and decoded URLs. In particular, ID 5 × 3 remains explicitly covered. Retain the custom inquiry without creating a zero-price offer. With scripts disabled the initial inquiry links work. Global rule and `!important` counts fall from the baseline without replacing them with equivalent local overrides. No unapproved visual change.
 
 **Rollback** — Revert data rendering and CSS moves separately. Keep initial-link logic together with the catalog version that created it.
 

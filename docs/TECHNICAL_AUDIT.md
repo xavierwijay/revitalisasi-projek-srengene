@@ -1,8 +1,54 @@
 # Srengenge Surf Trip technical audit
 
+## Phase 2 results
+
+**Local implementation on `refactor/technical-modernization` · 22 December 2026.** Phase 1 findings below describe `d667737`. This section supersedes the old pricing recommendation and status. Phase 3 remains pending review. The [implementation plan](IMPLEMENTATION_PLAN.md#phase-2--technical-cleanup) records checkpoints and rollback steps.
+
+| Area | Phase 1 | Phase 2 evidence |
+|---|---|---|
+| Worker · W1 | Four missing precache resources and unsafe cache eviction | Retired at the old root path. Fresh, orphaned, returning, update-only and unrelated-root scenarios passed. Two controlled tabs, reopening and repeat visits were exercised. Unrelated cache names, including `srengenge-future`, and separate worker registrations survived. |
+| Startup · L1 | Loader blocked the page and the hero remained transparent with scripts disabled | No loader. The hero, fallback menu, six mobile photos, non-overlapping card grid and initial links work without modules. One-person booking URLs render in HTML. Counter controls start disabled. |
+| Navigation · N1 | Header top −1200 px at scroll Y 1200. Mobile trigger at −680 px after scrolling up to Y 700 | Desktop header top 0 px, mobile trigger top 20 px. Native dialog, keyboard entry, Tab through the five links, Escape, close button, backdrop, focus return, scroll restoration and desktop resize passed. |
+| Carousels · R1, J1 | At 768 px only the first four packages were reachable by arrows. About moved Reviews. | All eight cards fit horizontally when reached. The carousel returned to its start at each width. First-slide measurements matched each Swiper instance within 1 px. At 768 px a combined sequence of Enter, mouse click and taps reached the final card. Three independent touch swipes moved only the intended slider at 390 px. |
+| Booking · B1 | ID 5 × 3 showed `Rp 2.9jt` | Visible and decoded WhatsApp totals both show **Rp 2.850.000**. All four fixed-price packages were tested at 1, 2, 3, 5 and 10 people, returning to one. The custom inquiry is unchanged. Three unavailable offers remain disabled without links. |
+| Accessibility · A1 | Duplicate banner, CTA label mismatch, autoplay under reduced motion, no review pause | Native controls and focus styles added. Tab reached all five inquiries. Autoplay pause, resume and reduced-motion stop were exercised. A repeat axe-core 4.14.1 scan with Poppins at 390 and 1440 px found two rule categories at each width, down from six. Contrast (four and three elements respectively) and heading order (one each) remain open. |
+| CSS · C1, H1 | 119,080 bytes of global CSS, 822 rules, 427 `!important` declarations | 89,547 bytes, 668 rules, 102 `!important` declarations. Removed obsolete menu hacks and 113 gallery rules using 29 class names absent from current source and generated markup/scripts. Kept the current gallery markup, responsive composition and artwork. |
+| Output · P1 | 136,902 CSS bytes, 102,910 external JS bytes, 60,170 HTML bytes | 117,783 CSS bytes, 107,442 external JS bytes, 62,452 HTML bytes. CSS fell by 19,119 bytes. Enhanced controls, Swiper accessibility support, initial links and migration code add JS/HTML. These are uncompressed file sizes. Runtime speed still needs measurement. |
+| Dependencies · D1 | Astro 7.5.2, four moderate npm entries | Manifest and lock unchanged. Both npm tree checks passed. Audit exited 1 with four moderate, zero high and zero critical. No forced fixes. |
+
+### Phase 2 verification and limitations
+
+- All five browser suites exited 0 against the final application build at `60026c1`. The runner recorded no console errors, uncaught page errors or missing local resources. External services were isolated as described below.
+- Production builds completed at the baseline, worker, navigation, pricing, carousel and cleanup checkpoints. The output contains one static page. Checks found 15 unique IDs, 17 resolved fragment references and 48 local page URL references with matching files. Both sitemap XML files and JSON-LD parsed. Source comparisons preserved all eight IDs, titles, advertised amounts, durations and 45 feature entries.
+- Headless Chrome 158 and external Playwright 1.62.1 covered **320, 375, 390, 414, 768, 1024, 1280, 1440 and 1920 px**. At each width the document fit, initial gallery count was four, configured and rendered slide widths agreed, and sampled price, package footer and review rows had no horizontal overflow. Regression checks included a separate Google Fonts run. Desktop hover and mobile 4 → 6 → 4 gallery behavior passed. The no-script geometry checks used 320, 768 and 1440 px.
+- Early runs exposed legacy review text overflow at 320 px and an extra 8 px at 1280 px after removing body containment. Review wrapping and local artwork/slide bounds resolved them. The worker test now waits for actual storage and registration state. Width checks await transforms before measuring. The navigation fallback test uses reduced motion to avoid measuring during smooth scrolling.
+- The browser runner serves only `dist/` on loopback. Worker fixtures use real browser registrations with a benign local predecessor. The old cache-deleting implementation was never executed against live storage. Existing controlled documents can retain their controller until navigation. Keep the retirement URL available for infrequent visitors. Storage access can be restricted by the browser.
+- No WhatsApp message was sent. Tests inspect the decoded URLs. Real device gestures, Safari/Firefox, screen readers, production service worker populations, Maps iframe interaction, clean installation, independent type checking, field Web Vitals and Google rich-result testing were not exercised in Phase 2.
+- **Unresolved owner decisions** remain the official region/address, map pin and meeting point, structured offers, hours, payment claims and preferred canonical host. No business address, coordinate, schema, domain, phone number or published base price changed. Public image candidates and the archive were retained because external use cannot be excluded. Follow the verified baseline in S1 and S2 below before any factual edit.
+
+### Reproducing the browser checks
+
+Run from the project root after installing the locked dependencies. The browser checks require an external Playwright installation with Chromium available. Set `NODE_PATH` to its containing node_modules directory if necessary and `CHROME_PATH` to an installed Chrome executable if using system Chrome. These tools are outside the site's dependency tree. The runner uses isolated contexts, stubs third-party content by default and exits on assertion or browser errors.
+
+```sh
+npm run build
+npm ls --depth=0
+npm ls --all
+node tests/worker.cjs
+node tests/navigation.cjs
+node tests/booking.cjs
+node tests/widths.cjs
+node tests/interactions.cjs
+# Optional second pass with Google Fonts enabled
+LIVE_FONTS=1 node tests/widths.cjs
+npm audit --json
+```
+
+## Phase 1 baseline
+
 **Phase 1 · 22 December 2026 · `refactor/technical-modernization` · `d667737` (`v2-astro7-stable`)**
 
-The static Astro build succeeds. The first fixes should restore access to trips at tablet widths, make navigation reliable and retire the broken worker safely. Keep the current design, package order, integer prices and booking behavior under regression tests. The owner should confirm how to display rounded totals and which location details to publish. See the [implementation plan](IMPLEMENTATION_PLAN.md).
+The static Astro build succeeds. The first fixes should restore access to trips at tablet widths, make navigation reliable and retire the broken worker safely. Keep the current design, package order, integer prices and booking behavior under regression tests. The owner subsequently approved exact totals in Phase 2. Location details remain unresolved. See the [implementation plan](IMPLEMENTATION_PLAN.md).
 
 ## Scope and evidence
 
@@ -45,7 +91,7 @@ High severity affects access to offers, accuracy of customer information, or a w
 | 6 | One Day Surf | 550,000 | Unavailable | — |
 | 1 | Wediombo Surf & Camp | 750,000 | Unavailable | — |
 
-**B1.** At 390 px, DOM button activations at one, two and three passengers and back to one confirmed all four price paths. For ID 5 the integer calculation gives Rp 2,850,000. The formatter uses one decimal for millions. Both the visible total and decoded draft say `Rp 2.9jt`, which reads as Rp 50,000 more. This is a draft quote, with no evidence of payment collection. Retain the baseline until the owner approves an exact-IDR display and message policy. Do not change base prices or apply a new rounding rule implicitly.
+**B1.** At 390 px, DOM button activations at one, two and three passengers and back to one confirmed all four price paths. For ID 5 the integer calculation gives Rp 2,850,000. The formatter uses one decimal for millions. Both the visible total and decoded draft say `Rp 2.9jt`, which reads as Rp 50,000 more. This is a draft quote, with no evidence of payment collection. Phase 2 corrected the formatter with owner approval. This table preserves the original observations.
 
 The card heading, price label, initial total, data attribute, client lookup and JSON-LD are maintained separately. Only the data attribute drives multiplication. Lookup prices are unused, ID 6 falls back to “Trip”, and the handler assigns link attributes even to disabled buttons. Those buttons stayed disabled in the test. The custom link remains separate. All four decoded booking drafts targeted `wa.me/6285183001691` with the corresponding name, count and formatted total. Footer uses a leading plus in its URL path, unlike Contact and Packages. Preserve each entry point's message and verify URL normalization independently.
 
@@ -64,7 +110,7 @@ The card heading, price label, initial total, data attribute, client lookup and 
 
 Lines 92–106 preserve only `srengenge-v1.1.0`, while writes use `srengenge-static-v1.1.0` and `srengenge-dynamic-v1.1.0`. Activation would delete both and every other cache on the origin. This is a code-path risk, not an observed production deletion. Fetch handlers also lack bounded eviction, origin, method and success checks. Some writes are detached from the event lifetime.
 
-There is no manifest, offline-specific journey, saved booking flow or documented offline requirement in the current site. WhatsApp completion and live Maps need connectivity. An old optimization note mentions fallback, with no acceptance tests. Recommend retirement unless offline browsing is a confirmed need. Keep a same-URL cleanup worker for returning clients and independently handle orphaned cache names. Deleting the script alone leaves an incomplete migration. See Phase 2 for scope, rollback and tests.
+There is no manifest, offline-specific journey, saved booking flow or documented offline requirement in the current site. WhatsApp completion and live Maps need connectivity. An old optimization note mentions fallback, with no acceptance tests. Recommend retirement unless offline browsing is a confirmed need. Keep a same-URL cleanup worker for returning clients and independently handle orphaned cache names. Deleting the script alone leaves an incomplete migration. The approved migration is recorded in Phase 2 above.
 
 ## Responsive baseline and CSS
 
@@ -86,7 +132,7 @@ At **768 px**, six clicks on Next set `isEnd` true. Each click moved 376 px whil
 
 The phone burger measured 40 × 34 px, active passenger controls about 41 × 41 px and package arrows 44 × 44 px. Aim for 44 px actionable areas on primary touch controls. A smaller measurement alone does not establish a WCAG failure. The H1 stays at 11.2 px across all nine widths. Global `.section`, `.container`, `.pax-total` and `.review-card` rules interact with local margins, padding and overflow. At 320 px text wraps within narrow cards, while longer labels and the fixed-width review badge compete with the stars. Keep space for the existing artworks and test longer totals.
 
-PostCSS counted **822 rule blocks, 433 distinct selector strings, 47 media blocks and 427 important declarations** in 119,080 bytes of global CSS. Repetition includes legitimate responsive rules. A comparison to `legacy_backup/styles.css` shows only 82 additions and seven deletions. The following conflicts deserve priority.
+PostCSS counted **822 rule blocks, 433 distinct selector strings, 47 media blocks and 427 `!important` declarations** in 119,080 bytes of global CSS. Repetition includes legitimate responsive rules. A comparison to `legacy_backup/styles.css` shows only 82 additions and seven deletions. The following conflicts deserve priority.
 
 - `.btn-outline` is defined at the start and again near line 220. `fadeInUp` appears at 415 and 426, `float` at 1320 and 3142. Body containment and broad overflow hiding at 4015 and 5451 obscure positioning errors.
 - The 768–1023 block at 4310 contains nested maximum-767 rules at 4380 onward that cannot match. `.section.about#review` cannot match the current Reviews section. Old selectors for `.package-card`, `.gallery-expand-btn`, `.contact-cta` and `.review-stars` have no matching current markup. Preserve shared descendants and runtime-generated Swiper states during removal.
@@ -149,4 +195,4 @@ Examples of unnecessary complexity include the empty inline migration script at 
 | Git | Clean initial branch. Review scope limited to these two documents. No application, history, dependency, deployment or production changes. |
 | Unexecuted | No repository test, lint or type-check scripts exist. No clean install, independent Astro type check, real devices, Safari/Firefox, screen reader, live WhatsApp handoff, Google rich-result validation, production worker-state sampling, throttled Lighthouse or field Web Vitals. Maps iframe interaction was excluded. |
 
-To reproduce, use an isolated copy of `d667737` with matching dependencies, run `npm run build` and serve only `dist/` on localhost without an HTML fallback for missing files. Use fresh browser contexts for worker tests. Follow the [regression checklist](IMPLEMENTATION_PLAN.md#regression-checklist) and compare the measured states above. The diagnostic harness was temporary. No automated suite has been committed.
+To reproduce, use an isolated copy of `d667737` with matching dependencies, run `npm run build` and serve only `dist/` on localhost without an HTML fallback for missing files. Use fresh browser contexts for worker tests. Follow the [regression checklist](IMPLEMENTATION_PLAN.md#regression-checklist) and compare the measured states above. The Phase 1 diagnostic harness was temporary. Phase 2 added repeatable browser checks under `tests/`.
