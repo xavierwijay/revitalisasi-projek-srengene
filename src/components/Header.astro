@@ -1,11 +1,6 @@
 ---
 ---
 
-<!-- Loading Screen - originally in body, putting here or in Layout. Putting here for now as it's UI -->
-<div class="loading" id="loading">
-  <div class="spinner"></div>
-</div>
-
 <header class="header" id="header">
   <div class="header-container">
     <a href="#" class="logo-link" aria-label="Srengenge Home">
@@ -56,8 +51,11 @@
       </a>
     </nav>
 
+    <a class="mobile-nav-fallback" href="#footer-nav">Menu</a>
     <button
       class="mobile-menu-btn"
+      aria-controls="mobileMenu"
+      aria-haspopup="dialog"
       id="burgerBtn"
       aria-label="Open menu"
       aria-expanded="false"
@@ -71,25 +69,9 @@
   </div>
 </header>
 
-<!-- Mobile Menu Overlay -->
-<div
-  class="mobile-menu-overlay"
-  id="mobileMenuOverlay"
-  role="dialog"
-  aria-label="Mobile menu overlay"
-  aria-hidden="true"
-></div>
-
-<!-- Mobile Menu -->
-<div
-  class="mobile-menu"
-  id="mobileMenu"
-  role="dialog"
-  aria-label="Mobile menu"
-  aria-hidden="true"
->
+<dialog class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
   <div class="mobile-menu-header">
-    <h2 class="mobile-menu-title">Menu</h2>
+    <h2 class="mobile-menu-title" id="menuTitle">Menu</h2>
     <button class="close-menu" id="closeMenu" aria-label="Close menu">
       &times;
     </button>
@@ -141,89 +123,57 @@
   <div class="mobile-menu-footer">
     <p>&copy; 2025 Srengenge Surf & Camp. All rights reserved.</p>
   </div>
-</div>
+</dialog>
 
 <script>
-  // Loading Logic
-  const loading = document.getElementById('loading');
-  if (loading) {
-     window.addEventListener("load", () => {
-      setTimeout(() => {
-        loading.classList.add("hidden");
-        setTimeout(() => { loading.style.display = "none"; }, 500);
-      }, 500);
-    });
-    // Fallback
-    setTimeout(() => {
-       loading.classList.add("hidden");
-       setTimeout(() => { loading.style.display = "none"; }, 500);
-    }, 2000);
-  }
+  const header = document.getElementById("header");
+  const burger = document.getElementById("burgerBtn");
+  const menu = document.getElementById("mobileMenu");
 
-  // Header Scroll & Direction Logic
-  const header = document.getElementById('header');
-  let lastScrollY = window.scrollY;
+  if (header && burger && menu instanceof HTMLDialogElement && typeof menu.showModal === "function") {
+    const mobile = matchMedia("(max-width: 768px)");
+    let lastY = window.scrollY;
 
-  if (header) {
-      window.addEventListener("scroll", () => {
-          const currentScrollY = window.scrollY;
-          
-          // Basic Scrolled State
-          if (currentScrollY > 50) {
-              header.classList.add("scrolled");
-          } else {
-              header.classList.remove("scrolled");
-          }
-
-          // Directional State
-          if (currentScrollY > lastScrollY && currentScrollY > 100) {
-              // Scrolling Down
-              header.classList.remove("scroll-up");
-              header.classList.add("scroll-down");
-          } else if (currentScrollY < lastScrollY || currentScrollY <= 100) {
-              // Scrolling Up or at Top
-              header.classList.remove("scroll-down");
-              header.classList.add("scroll-up");
-          }
-
-          lastScrollY = currentScrollY;
-      }, { passive: true });
-  }
-
-  // Mobile Menu
-  const burgerBtn = document.getElementById('burgerBtn');
-  const closeMenuBtn = document.getElementById('closeMenu');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const overlay = document.getElementById('mobileMenuOverlay');
-  const links = document.querySelectorAll('.mobile-link');
-  let isOpen = false;
-
-  function openMenu() {
-    mobileMenu?.classList.add("active");
-    burgerBtn?.classList.add("active");
-    burgerBtn?.setAttribute("aria-expanded", "true");
-    overlay?.classList.add("active");
-    isOpen = true;
-    document.body.classList.add("no-scroll");
-  }
-
-  function closeMenu() {
-    mobileMenu?.classList.remove("active");
-    burgerBtn?.classList.remove("active");
-    burgerBtn?.setAttribute("aria-expanded", "false");
-    overlay?.classList.remove("active");
-    isOpen = false;
-    document.body.classList.remove("no-scroll");
-  }
-
-  burgerBtn?.addEventListener('click', () => {
-    if (isOpen) {
-      closeMenu();
-    } else {
-      openMenu();
+    function updateHeader() {
+      const y = Math.max(0, window.scrollY);
+      const down = y > lastY && y > 100;
+      header?.classList.toggle("scrolled", y > 50);
+      header?.classList.toggle("scroll-down", down);
+      header?.classList.toggle("scroll-up", !down);
+      lastY = y;
     }
-  });
-  closeMenuBtn?.addEventListener('click', closeMenu);
-  overlay?.addEventListener('click', closeMenu);
-  links.forEach(link => link.addEventListener('click', closeMenu));
+
+    burger.addEventListener("click", () => {
+      menu.showModal();
+      burger.setAttribute("aria-expanded", "true");
+    });
+
+    menu.addEventListener("close", () => {
+      burger.setAttribute("aria-expanded", "false");
+    });
+    menu.querySelector("#closeMenu")?.addEventListener("click", () => menu.close());
+    menu.addEventListener("click", event => {
+      if (event.target === menu && event.clientX < menu.getBoundingClientRect().left) {
+        menu.close();
+      }
+    });
+    menu.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        menu.close();
+        const section = document.getElementById(link.hash.slice(1));
+        section?.setAttribute("tabindex", "-1");
+        section?.focus({ preventScroll: true });
+      });
+    });
+    mobile.addEventListener("change", () => {
+      if (!mobile.matches && menu.open) {
+        menu.close();
+        header.querySelector<HTMLElement>(".nav-link")?.focus({ preventScroll: true });
+      }
+      updateHeader();
+    });
+    header.classList.add("menu-ready");
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+  }
 </script>

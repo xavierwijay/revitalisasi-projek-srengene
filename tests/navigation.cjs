@@ -1,0 +1,76 @@
+const assert = require('node:assert/strict');
+const check = require('./browser.cjs');
+
+check(async ({ context }) => {
+  const ctx = await context({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const burger = page.locator('#burgerBtn');
+  const menu = page.locator('#mobileMenu');
+  const focus = () => page.evaluate(() => document.activeElement.id);
+  const locked = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
+  await page.evaluate(() => scrollTo(0, 1200));
+  await page.waitForFunction(() => document.querySelector('#header').classList.contains('scroll-down'));
+  await page.evaluate(() => scrollTo(0, 700));
+  await page.waitForFunction(() => document.querySelector('#header').classList.contains('scroll-up'));
+  assert.equal(Math.round((await burger.boundingBox()).y), 20);
+  await burger.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await focus(), 'closeMenu');
+  assert.equal(await locked(), true);
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#mobileMenu a:focus').count());
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#burgerBtn').ariaExpanded === 'false');
+  assert.equal(await locked(), false);
+  assert.equal(await focus(), 'burgerBtn');
+  assert.equal(await page.evaluate(() => scrollY), 700);
+  await burger.click();
+  await page.mouse.click(15, 220);
+  await menu.waitFor({ state: 'hidden' });
+  await burger.click();
+  await page.locator('#closeMenu').click();
+  await burger.click();
+  await page.locator('#mobileMenu a[href="#gallery"]').click();
+  await page.waitForURL('**/#gallery');
+  assert.equal(await focus(), 'gallery');
+  assert.equal(await locked(), false);
+  await page.evaluate(() => scrollTo(0, 0));
+  await burger.click();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await menu.waitFor({ state: 'hidden' });
+  assert.equal(await locked(), false);
+  await page.evaluate(() => scrollTo(0, 1200));
+  assert.equal((await page.locator('#header').boundingBox()).y, 0);
+  for (const id of ['about', 'gallery', 'packages', 'review', 'contact']) {
+    await page.locator('.nav-menu a[href="#' + id + '"]').click();
+    await page.waitForURL('**/#' + id);
+  }
+  await ctx.close();
+  console.log('OK mobile dialog, keyboard, lock, scroll, resize and desktop anchors');
+
+  for (const javaScriptEnabled of [false, true]) {
+    const fallback = await context({ javaScriptEnabled, reducedMotion: 'reduce', viewport: { width: 375, height: 800 } });
+    if (javaScriptEnabled) {
+      await fallback.route('**/', async route => {
+        const response = await route.fetch();
+        const body = (await response.text()).replaceAll('type="module"', 'type="application/x-disabled"');
+        await route.fulfill({ response, body });
+      });
+    }
+    const tab = await fallback.newPage();
+    tab.setDefaultTimeout(30000);
+    await tab.goto('/');
+    assert.equal(await tab.locator('#loading').count(), 0);
+    await tab.waitForTimeout(1800);
+    assert.equal(await tab.locator('.hero-content').evaluate(el => getComputedStyle(el).opacity), '1');
+    await tab.locator('.mobile-nav-fallback').click();
+    await tab.waitForURL('**/#footer-nav');
+    await tab.locator('.footer-nav-links a[href="#packages"]').click();
+    await tab.waitForURL('**/#packages');
+    await fallback.close();
+    console.log('OK fallback', javaScriptEnabled ? 'modules unavailable' : 'JS disabled');
+  }
+});
