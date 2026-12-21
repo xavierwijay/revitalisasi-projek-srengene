@@ -1,4 +1,13 @@
 ---
+import { bookingURL, formatIDR } from "../lib/booking";
+
+const pacitan3D2N = 2_400_000;
+const pacitan2D1N = 950_000;
+const lautLepas2D1N = 1_800_000;
+const lautLepas3D2N = 2_700_000;
+const surfOnly = 250_000;
+const oneDaySurf = 550_000;
+const wediombo = 750_000;
 ---
 
 <section
@@ -26,7 +35,7 @@
 
           <!-- Pkg 2 - Pacitan Surf Trip S (Rp 2.4jt) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="2" data-base-price="2400000">
+            <div class="pkg-card" data-id="2" data-base-price={pacitan3D2N}>
               <div class="pkg-header">
                 <h3 class="pkg-title">surfin pacitan 3D2N</h3>
                 <div class="pkg-price-box">
@@ -67,18 +76,18 @@
                   <div class="pax-control-wrapper">
                     <span class="pax-label">Pax</span>
                     <div class="pax-controls">
-                      <button class="pax-btn decrease">-</button>
+                      <button class="pax-btn decrease" aria-label="Decrease pax for surfin pacitan 3D2N" disabled>-</button>
                       <span class="pax-number">1</span>
-                      <button class="pax-btn increase">+</button>
+                      <button class="pax-btn increase" aria-label="Increase pax for surfin pacitan 3D2N" disabled>+</button>
                     </div>
                   </div>
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 2.4jt</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(pacitan3D2N)}</span>
                   </div>
 
-                  <a href="#" class="btn btn-primary book-btn">Book Now</a>
+                  <a href={bookingURL("surfin pacitan 3D2N", 1, pacitan3D2N)} target="_blank" rel="noopener" class="btn btn-primary book-btn">Book Now</a>
                 </div>
               </div>
             </div>
@@ -86,7 +95,7 @@
 
           <!-- Pkg 5 - Pacitan Surf Trip (Rp 950K) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="5" data-base-price="950000">
+            <div class="pkg-card" data-id="5" data-base-price={pacitan2D1N}>
               <div class="pkg-header">
                 <h3 class="pkg-title">surfin pacitan 2D1N</h3>
                 <div class="pkg-price-box">
@@ -127,18 +136,18 @@
                   <div class="pax-control-wrapper">
                     <span class="pax-label">Pax</span>
                     <div class="pax-controls">
-                      <button class="pax-btn decrease">-</button>
+                      <button class="pax-btn decrease" aria-label="Decrease pax for surfin pacitan 2D1N" disabled>-</button>
                       <span class="pax-number">1</span>
-                      <button class="pax-btn increase">+</button>
+                      <button class="pax-btn increase" aria-label="Increase pax for surfin pacitan 2D1N" disabled>+</button>
                     </div>
                   </div>
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 950K</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(pacitan2D1N)}</span>
                   </div>
 
-                  <a href="#" class="btn btn-primary book-btn">Book Now</a>
+                  <a href={bookingURL("surfin pacitan 2D1N", 1, pacitan2D1N)} target="_blank" rel="noopener" class="btn btn-primary book-btn">Book Now</a>
                 </div>
               </div>
             </div>
@@ -146,7 +155,7 @@
 
           <!-- Pkg 7 - Mengarungi Laut Lepas 2D1N (Rp 1.8jt) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="7" data-base-price="1800000">
+            <div class="pkg-card" data-id="7" data-base-price={lautLepas2D1N}>
               <div class="pkg-header">
                 <h3 class="pkg-title">mengarungi laut lepas 2D1N</h3>
                 <div class="pkg-price-box">
@@ -187,18 +196,18 @@
                   <div class="pax-control-wrapper">
                     <span class="pax-label">Pax</span>
                     <div class="pax-controls">
-                      <button class="pax-btn decrease">-</button>
+                      <button class="pax-btn decrease" aria-label="Decrease pax for mengarungi laut lepas 2D1N" disabled>-</button>
                       <span class="pax-number">1</span>
-                      <button class="pax-btn increase">+</button>
+                      <button class="pax-btn increase" aria-label="Increase pax for mengarungi laut lepas 2D1N" disabled>+</button>
                     </div>
                   </div>
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 1.8jt</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(lautLepas2D1N)}</span>
                   </div>
 
-                  <a href="#" class="btn btn-primary book-btn">Book Now</a>
+                  <a href={bookingURL("mengarungi laut lepas 2D1N", 1, lautLepas2D1N)} target="_blank" rel="noopener" class="btn btn-primary book-btn">Book Now</a>
                 </div>
               </div>
             </div>
@@ -206,7 +215,7 @@
 
           <!-- Pkg 8 - Mengarungi Laut Lepas 3D2N (Rp 2.7jt) -->
           <div class="swiper-slide">
-            <div class="pkg-card" data-id="8" data-base-price="2700000">
+            <div class="pkg-card" data-id="8" data-base-price={lautLepas3D2N}>
               <div class="pkg-header">
                 <h3 class="pkg-title">mengarungi laut lepas 3D2N</h3>
                 <div class="pkg-price-box">
@@ -247,18 +256,18 @@
                   <div class="pax-control-wrapper">
                     <span class="pax-label">Pax</span>
                     <div class="pax-controls">
-                      <button class="pax-btn decrease">-</button>
+                      <button class="pax-btn decrease" aria-label="Decrease pax for mengarungi laut lepas 3D2N" disabled>-</button>
                       <span class="pax-number">1</span>
-                      <button class="pax-btn increase">+</button>
+                      <button class="pax-btn increase" aria-label="Increase pax for mengarungi laut lepas 3D2N" disabled>+</button>
                     </div>
                   </div>
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 2.7jt</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(lautLepas3D2N)}</span>
                   </div>
 
-                  <a href="#" class="btn btn-primary book-btn">Book Now</a>
+                  <a href={bookingURL("mengarungi laut lepas 3D2N", 1, lautLepas3D2N)} target="_blank" rel="noopener" class="btn btn-primary book-btn">Book Now</a>
                 </div>
               </div>
             </div>
@@ -321,7 +330,7 @@
 
           <!-- Pkg 3 - Surf Only (unavailable, paling kanan) -->
           <div class="swiper-slide">
-            <div class="pkg-card unavailable-card" data-id="3" data-base-price="250000">
+            <div class="pkg-card unavailable-card" data-id="3" data-base-price={surfOnly}>
               <div class="unavailable-overlay">
                 <span class="unavailable-badge">Unavailable</span>
               </div>
@@ -369,7 +378,7 @@
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 250K</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(surfOnly)}</span>
                   </div>
 
                   <button class="btn btn-primary book-btn" disabled style="opacity:0.5;cursor:not-allowed;">Unavailable</button>
@@ -380,7 +389,7 @@
 
           <!-- One Day Surf (unavailable) -->
           <div class="swiper-slide">
-            <div class="pkg-card unavailable-card" data-id="6" data-base-price="550000">
+            <div class="pkg-card unavailable-card" data-id="6" data-base-price={oneDaySurf}>
               <div class="unavailable-overlay">
                 <span class="unavailable-badge">Unavailable</span>
               </div>
@@ -428,7 +437,7 @@
 
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 550K</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(oneDaySurf)}</span>
                   </div>
 
                   <button class="btn btn-primary book-btn" disabled style="opacity:0.5;cursor:not-allowed;">Unavailable</button>
@@ -439,7 +448,7 @@
 
           <!-- Pkg 1 - Wediombo Surf & Camp (Rp 750K) -->
           <div class="swiper-slide">
-            <div class="pkg-card unavailable-card" data-id="1" data-base-price="750000">
+            <div class="pkg-card unavailable-card" data-id="1" data-base-price={wediombo}>
               <div class="unavailable-overlay">
                 <span class="unavailable-badge">Unavailable</span>
               </div>
@@ -497,7 +506,7 @@
                   <!-- Total -->
                   <div class="pax-total-box">
                     <span class="label">Total Price</span>
-                    <span class="value pax-total">Rp 750K</span>
+                    <span class="value pax-total" aria-live="polite">{formatIDR(wediombo)}</span>
                   </div>
 
                   <button class="btn btn-primary book-btn" disabled style="opacity:0.5;cursor:not-allowed;">Unavailable</button>
@@ -653,7 +662,6 @@
     gap: 4px;
   }
 
-  /* ... (Rest of CSS unchanged) ... */
   .pkg-price-box .currency { font-size: 1rem; font-weight: 500; opacity: 0.9; }
   .pkg-price-box .amount { font-size: 2.25rem; font-weight: 800; line-height: 1; }
   .pkg-price-box .duration { font-size: 0.875rem; font-weight: 500; opacity: 0.8; }
@@ -663,18 +671,25 @@
   .pkg-features .icon { font-size: 1.2rem; min-width: 24px; text-align: center; }
   .pkg-features .text { line-height: 1.4; }
   .pkg-footer { border-top: 1px solid #f3f4f6; padding-top: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
-  .pax-control-wrapper { display: flex; justify-content: space-between; align-items: center; }
+  .pax-control-wrapper { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; align-items: center; }
   .pax-label { font-weight: 600; color: #374151; font-size: 0.9rem; }
-  .pax-controls { display: flex; align-items: center; background: #f3f4f6; border-radius: 12px; padding: 4px; }
+  .pax-controls { display: flex; gap: 6px; align-items: center; background: #f3f4f6; border-radius: 12px; padding: 4px; }
   .pax-btn { width: 40px; height: 40px; border: none; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #ed9a55; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); transition: transform 0.1s; font-size: 1.15rem; }
   .pax-btn:hover { transform: scale(1.1); }
   .pax-btn:active { transform: scale(0.95); }
   .pax-number { width: 32px; text-align: center; font-weight: 700; color: #1f2937; }
-  .pax-total-box { display: flex; justify-content: space-between; align-items: center; background: #fff7ed; padding: 12px 16px; border-radius: 12px; border: 1px solid #ffedd5; }
+  .pax-total-box { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; background: #fff7ed; padding: 12px 16px; border-radius: 12px; border: 1px solid #ffedd5; }
   .pax-total-box .label { font-size: 0.85rem; color: #9a3412; font-weight: 500; }
-  .pax-total-box .value { font-size: 1.1rem; color: #c2410c; font-weight: 800; }
+  .pax-total-box .value { margin: 0; padding: 6px 8px; font-size: 1rem; overflow-wrap: anywhere; color: #451c03; font-weight: 800; }
   .custom-pax-info { text-align: center; background: #f0f9ff; padding: 12px; border-radius: 12px; color: #0369a1; font-size: 0.9rem; border: 1px solid #e0f2fe; }
   .book-btn { width: 100%; justify-content: center; padding: 14px; font-size: 1rem; margin-top: 4px; }
+
+  .pkg-price-box { flex-wrap: wrap; }
+  .pkg-footer .btn { min-width: 0; white-space: normal; }
+  @media (max-width: 375px) {
+    .pkg-body, .pkg-header { padding-inline: 14px; }
+    .pkg-footer .intensive-btn { padding-inline: 8px; }
+  }
 
   /* Unavailable Card */
   .unavailable-card {
@@ -762,73 +777,32 @@
     },
   });
 
-  // PAX Logic
-  const packages = {
-    1: { name: "Wediombo Surf & Camp", price: 750000 },
-    5: { name: "surfin pacitan 2D1N", price: 950000 },
-    2: { name: "surfin pacitan 3D2N", price: 2400000 },
-    7: { name: "mengarungi laut lepas 2D1N", price: 1800000 },
-    8: { name: "mengarungi laut lepas 3D2N", price: 2700000 },
-    3: { name: "Surf Only", price: 250000 },
-  };
+</script>
 
-  const formatPrice = (value) => {
-    if (value >= 1000000) {
-      const millions = value / 1000000;
-      const formattedMillions = Number.isInteger(millions)
-        ? millions.toString()
-        : millions.toFixed(1).replace(/\.0$/, "");
-      return `${formattedMillions}jt`;
-    }
+<script>
+  import { bookingURL, formatIDR } from "../lib/booking";
 
-    return `${Math.round(value / 1000)}K`;
-  };
-
-  document.querySelectorAll(".pkg-card").forEach((card) => {
-    const id = card.getAttribute("data-id");
-    if (!id || id === "4") return; // Custom package
+  document.querySelectorAll<HTMLAnchorElement>("#packages a.book-btn").forEach(link => {
+    const card = link.closest<HTMLElement>(".pkg-card");
+    const name = card?.querySelector(".pkg-title")?.textContent?.trim();
+    const price = Number(card?.dataset.basePrice);
+    const quantity = card?.querySelector(".pax-number");
+    const total = card?.querySelector(".pax-total");
+    const decrease = card?.querySelector<HTMLButtonElement>(".decrease");
+    const increase = card?.querySelector<HTMLButtonElement>(".increase");
+    if (!name || !price || !quantity || !total || !decrease || !increase) return;
 
     let count = 1;
-    const price = parseInt(card.getAttribute("data-base-price") || "0");
-    const displaySpan = card.querySelector(".pax-number");
-    const totalDiv = card.querySelector(".pax-total");
-    const decreaseBtn = card.querySelector(".decrease");
-    const increaseBtn = card.querySelector(".increase");
-    const bookBtn = card.querySelector(".book-btn");
-
-    const update = () => {
-      if (displaySpan) displaySpan.textContent = count.toString();
-      const total = count * price;
-      const formattedTotal = formatPrice(total);
-
-      if (totalDiv) totalDiv.textContent = `Rp ${formattedTotal}`;
-
-      if (bookBtn) {
-        // cast id to keyof typeof packages or just any for simplicity in this script context
-        const pkgData = packages[id as unknown as keyof typeof packages];
-        const pkgName = pkgData ? pkgData.name : 'Trip';
-        const text = `Hi, I want to book ${pkgName} for ${count} pax. Total: Rp ${formattedTotal}`;
-        bookBtn.setAttribute(
-          "href",
-          `https://wa.me/6285183001691?text=${encodeURIComponent(text)}`
-        );
-        bookBtn.setAttribute("target", "_blank");
-      }
+    const update = (next: number) => {
+      count = Math.max(1, next);
+      quantity.textContent = String(count);
+      total.textContent = formatIDR(price * count);
+      link.href = bookingURL(name, count, price);
+      decrease.disabled = count === 1;
     };
 
-    decreaseBtn?.addEventListener("click", () => {
-      if (count > 1) {
-        count--;
-        update();
-      }
-    });
-
-    increaseBtn?.addEventListener("click", () => {
-      count++;
-      update();
-    });
-
-    // Init
-    update();
+    increase.addEventListener("click", () => update(count + 1));
+    decrease.addEventListener("click", () => update(count - 1));
+    increase.disabled = false;
   });
 </script>
