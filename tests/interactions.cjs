@@ -52,15 +52,15 @@ check(async ({ context }) => {
   assert.deepEqual(await indices(), [1, 1, 1]);
   await next.click();
   assert.deepEqual(await indices(), [1, 2, 1]);
-  for (let i = 0; i < 4; i++) await next.tap();
-  assert.deepEqual(await indices(), [1, 6, 1]);
+  for (let i = 0; i < 6; i++) await next.tap();
+  assert.deepEqual(await indices(), [1, 8, 1]);
   const last = await page.locator('[data-id="1"]').boundingBox();
   assert.ok(last.x >= 0 && last.x + last.width <= 769);
   console.log('OK keyboard, mouse and touch controls, final package at 768');
   await page.reload();
-  await page.locator('[data-id="2"] .increase').focus();
-  for (const id of ['2', '5', '7', '8', '4']) {
-    if (id !== '2') await page.keyboard.press('Tab');
+  await page.locator('[data-id="5"] .increase').focus();
+  for (const id of ['5', '8', '9', '10', '4']) {
+    if (id !== '5') await page.keyboard.press('Tab');
     if (id !== '4') await page.keyboard.press('Tab');
     await page.waitForTimeout(250);
     const focused = page.locator(':focus');

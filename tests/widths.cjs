@@ -29,7 +29,7 @@ check(async ({ context }) => {
         const measured = slide.getBoundingClientRect().width;
         if (Math.abs(measured - root.swiper.slidesSizesGrid[0]) > 1) mismatches.push(root.className);
       }
-      for (let step = 0; step < 8; step++) {
+      for (let step = 0; step < 10; step++) {
         await settle();
         for (const card of all('.pkg-card')) {
           const rect = card.getBoundingClientRect();
@@ -39,7 +39,7 @@ check(async ({ context }) => {
         next.click();
       }
       const ended = slider.swiper.isEnd;
-      for (let step = 0; step < 8 && !prev.disabled; step++) {
+      for (let step = 0; step < 10 && !prev.disabled; step++) {
         prev.click();
         await settle();
       }
@@ -56,7 +56,7 @@ check(async ({ context }) => {
     });
     console.log(width, JSON.stringify(report));
     assert.deepEqual(report, {
-      width, cards: ['2', '5', '7', '8', '4', '3', '6', '1'], ended: true, returned: true,
+      width, cards: ['5', '8', '9', '10', '4', '2', '7', '3', '6', '1'], ended: true, returned: true,
       mismatches: [], clips: [], gallery: 4, mobile: width <= 768, autoplay: false,
     });
   }

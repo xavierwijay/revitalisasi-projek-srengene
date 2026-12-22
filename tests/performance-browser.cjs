@@ -68,7 +68,7 @@ check(async ({ context }) => {
       counts[0] += bytes.length;
       counts[1] += bytes.reduce((sum, x) => sum + x, 0);
     }
-    const card = page.locator('[data-id="2"]');
+    const card = page.locator('[data-id="5"]');
     await card.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'end' }));
     await page.waitForTimeout(500);
     const latency = [];

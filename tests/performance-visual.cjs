@@ -73,7 +73,7 @@ check(async ({ context }) => {
       await shot('expanded');
     }
     await page.evaluate(() => {
-      document.querySelector('.packages-swiper').swiper.slideTo(1, 0);
+      document.querySelector('.packages-swiper').swiper.slideTo(0, 0);
       const card = document.querySelector('[data-id="5"]');
       card.querySelector('.increase').click();
       card.querySelector('.increase').click();

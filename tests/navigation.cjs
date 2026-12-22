@@ -79,7 +79,7 @@ check(async ({ context }) => {
         const { left, right, top, bottom } = el.getBoundingClientRect();
         return { left, right, top, bottom };
       }));
-      assert.equal(boxes.length, 8);
+      assert.equal(boxes.length, 10);
       for (const [i, box] of boxes.entries()) {
         assert.ok(box.left >= 0 && box.right <= width && box.bottom > box.top, JSON.stringify(box));
         for (const other of boxes.slice(0, i)) {
