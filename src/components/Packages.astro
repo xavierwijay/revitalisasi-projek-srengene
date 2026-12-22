@@ -30,8 +30,7 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
         </h2>
         <p class="section-subtitle">Choose your perfect surfing adventure package</p>
       </header>
-      <h3 id="available-title">Available Trips</h3>
-      <div class="swiper packages-swiper" id="available-trips" role="group" aria-labelledby="available-title">
+      <div class="swiper packages-swiper" id="available-trips" role="group" aria-label="Available Trips">
         <div class="swiper-wrapper">
           {available.map(trip => (
             <div class="swiper-slide">
@@ -277,8 +276,8 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
       grid-column: 1 / -1;
     }
 
-    .packages-swiper {
-      grid-row: 3;
+    .trip-controls {
+      grid-column: 2;
     }
   }
 
@@ -306,13 +305,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     .trip-controls {
       grid-column: 3;
       grid-row: 1;
-    }
-
-    #available-title {
-      grid-column: 1;
-      grid-row: 1;
-      font-size: var(--text-xl);
-      padding-bottom: var(--space-2);
     }
 
     .packages-swiper {
