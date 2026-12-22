@@ -70,8 +70,9 @@ check(async ({ context }) => {
     await tab.waitForURL('**/#footer-nav');
     await tab.locator('.footer-nav-links a[href="#packages"]').click();
     await tab.waitForURL('**/#packages');
-    assert.equal(await tab.locator('.m-card:visible').count(), 6);
-    assert.equal(await tab.locator('#mobileExpandBtn:visible').count(), 0);
+    await tab.locator('#gallery-more summary').click();
+    assert.equal(await tab.locator('.gallery-grid a:visible').count(), 15);
+    assert.equal(await tab.locator('#gallery-toggle:visible').count(), 0);
     assert.equal(await tab.locator('.swiper button.swiper-nav-button:visible').count(), 0);
     for (const width of [320, 768, 1440]) {
       await tab.setViewportSize({ width, height: 900 });

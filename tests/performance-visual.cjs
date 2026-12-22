@@ -68,7 +68,7 @@ check(async ({ context }) => {
       await page.keyboard.press('Escape');
     }
     if (width === 390) {
-      await page.locator('#mobileExpandBtn').click();
+      await page.locator('#gallery-toggle').click();
       await page.locator('#gallery').evaluate(el => el.scrollIntoView());
       await shot('expanded');
     }

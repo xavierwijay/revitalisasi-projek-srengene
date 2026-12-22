@@ -24,14 +24,20 @@ check(async ({ context }) => {
   page.setDefaultTimeout(25000);
   await page.goto('/');
   const indices = () => page.evaluate(() => Array.from(document.querySelectorAll('.swiper'), e => e.swiper.realIndex));
-  const gallery = page.locator('#mobileExpandBtn');
+  const gallery = page.locator('#gallery-toggle');
   await gallery.tap();
   assert.equal(await gallery.getAttribute('aria-expanded'), 'true');
-  assert.equal(await page.locator('.m-card:visible').count(), 6);
+  assert.equal(await page.locator('.gallery-grid a:visible').count(), 15);
   await gallery.tap();
   assert.equal(await gallery.getAttribute('aria-expanded'), 'false');
-  assert.equal(await page.locator('.m-card:visible').count(), 4);
-  console.log('OK mobile gallery');
+  assert.equal(await page.locator('.gallery-grid a:visible').count(), 6);
+  const beforeGallery = await indices();
+  await page.locator('.gallery-grid a').first().tap();
+  await swipe(page, '#photo-viewer .stage');
+  await page.waitForFunction(() => document.querySelector('#photo-viewer output').value === '2 / 15');
+  await page.locator('#photo-viewer button').first().tap();
+  assert.deepEqual(await indices(), beforeGallery);
+  console.log('OK mobile gallery and isolated swipe');
   for (const [n, section] of ['#about', '#packages', '#review'].entries()) {
     const before = await indices();
     await swipe(page, section + ' .swiper');
@@ -70,9 +76,10 @@ check(async ({ context }) => {
   }
   console.log('OK Tab through all available inquiries');
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.locator('.b-main').hover();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.b-overlay')).opacity === '1');
-  assert.equal(await page.locator('.b-card:visible').count(), 4);
+  await page.locator('.gallery-grid a').first().click();
+  await page.locator('#photo-viewer').waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.gallery-grid a:visible').count(), 6);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.reload();
   const running = () => page.locator('.reviews-swiper').evaluate(el => el.swiper.autoplay.running);

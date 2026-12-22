@@ -57,7 +57,7 @@ check(async ({ context }) => {
     console.log(width, JSON.stringify(report));
     assert.deepEqual(report, {
       width, cards: ['5', '8', '9', '10', '4', '2', '7', '3', '6', '1'], ended: true, returned: true,
-      mismatches: [], clips: [], gallery: 4, mobile: width <= 768, autoplay: false,
+      mismatches: [], clips: [], gallery: 6, mobile: width <= 768, autoplay: false,
     });
   }
   await ctx.close();

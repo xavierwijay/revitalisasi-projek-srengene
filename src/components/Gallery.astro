@@ -2,28 +2,20 @@
 import { Image } from "astro:assets";
 import starfish from "../../public/img/stiker/bintanglaut.png";
 import title from "../../public/img/title/PNGGALLERY.png";
-import surf from "../../public/img/gallery/g1.png";
-import memories from "../../public/img/gallery/g6.png";
-import fun from "../../public/img/gallery/g3.png";
-import sunrise from "../../public/img/gallery/g5.png";
-import activities from "../../public/img/mobile/m-g3.png";
-import food from "../../public/img/mobile/m-g2.png";
-import morning from "../../public/img/mobile/m-g4.png";
-import training from "../../public/img/mobile/m-g5.png";
+import { gallery } from "../data/gallery";
+import GalleryGrid from "./GalleryGrid.astro";
 
-const mobileSizes = "(max-width: 360px) calc(50vw - 38px), (max-width: 480px) calc(50vw - 42px), calc(50vw - 46px)";
+const preview = gallery.slice(0, 6);
+const more = gallery.slice(preview.length);
+const label = `View All ${gallery.length} Photos`;
 ---
 
-<section class="section gallery" id="gallery">
+<section class="section" id="gallery" aria-labelledby="gallery-title">
   <div class="container">
-    <Image
-      src={starfish}
-      quality={91}
-      alt="Decorative sticker"
-      class="sticker gallery-sticker"
-    />
+    <Image src={starfish} quality={91} alt="" class="sticker gallery-sticker" />
     <header class="section-header">
       <Image
+        id="gallery-title"
         src={title}
         quality={94}
         widths={[156, 308, 616, 924]}
@@ -31,409 +23,153 @@ const mobileSizes = "(max-width: 360px) calc(50vw - 38px), (max-width: 480px) ca
         alt="Gallery"
         class="section-art"
       />
-      <p class="section-subtitle">
-        Take a look at our latest surf trip photos!
-      </p>
+      <p class="section-subtitle">Take a look at our latest surf trip photos!</p>
     </header>
 
     <div class="gallery-wrapper">
-      <!-- Mobile Gallery (Masonry Grid) -->
-      <div class="gallery-mobile">
-        <div class="m-masonry-grid" id="mobileGrid">
-          <!-- Column 1 -->
-          <div class="m-col">
-              <div class="m-card h-tall">
-                <Image
-                  src={surf}
-                  quality={86}
-                  widths={[320, 470]}
-                  sizes="(max-width: 767px) calc(50vw - 42px), min(409px, 34vw)"
-                  alt="Epic Surf"
-                  loading="lazy"
-                />
-                 <div class="m-overlay-mini"><span>Highlight</span></div>
-              </div>
-              <div class="m-card h-short">
-                <Image
-                  src={activities}
-                  quality={86}
-                  widths={[240, 351]}
-                  sizes={mobileSizes}
-                  alt="Activities"
-                  loading="lazy"
-                />
-              </div>
-              <!-- Hidden Items Col 1 -->
-              <div class="hidden-item m-card h-short">
-                 <Image
-                   src={morning}
-                   quality={86}
-                   widths={[240, 352, 439]}
-                   sizes={mobileSizes}
-                   alt="Sunrise"
-                   loading="lazy"
-                 />
-              </div>
+      <GalleryGrid photos={preview} preview />
+      {more.length > 0 && (
+        <>
+          <details id="gallery-more">
+            <summary>{label}</summary>
+            <GalleryGrid photos={more} />
+          </details>
+          <div class="gallery-actions" hidden>
+            <p role="status">Showing {preview.length} of {gallery.length} photos</p>
+            <button id="gallery-toggle" aria-controls="gallery-more" aria-expanded="false">
+              <span>{label}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" />
+              </svg>
+            </button>
           </div>
-
-          <!-- Column 2 -->
-          <div class="m-col">
-              <div class="m-card h-short">
-                <Image src={food} quality={86} widths={[240, 339]} sizes={mobileSizes} alt="Food" loading="lazy" />
-              </div>
-              <div class="m-card h-tall">
-                 <Image src={memories} quality={86} alt="Memories" loading="lazy" />
-              </div>
-               <!-- Hidden Items Col 2 -->
-              <div class="hidden-item m-card h-tall">
-                 <Image src={training} quality={86} widths={[288, 479]} sizes={mobileSizes} alt="Training" loading="lazy" />
-              </div>
-          </div>
-        </div>
-
-        <!-- Clean Expand Button -->
-        <div class="mobile-expand-section">
-          <button class="expand-btn-text" id="mobileExpandBtn" aria-controls="mobileGrid" aria-expanded="false" hidden>
-            <span class="btn-text">Load More Photos</span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-        </div>
-      </div>
-
-  <!-- Desktop Gallery (Bento Layout) -->
-      <div class="gallery-desktop">
-        <div class="bento-grid">
-          <!-- Main Large Feature (Left) -->
-          <div class="b-card b-main">
-            <Image
-              src={surf}
-              quality={86}
-              widths={[320, 470]}
-              sizes="(max-width: 767px) calc(50vw - 42px), min(409px, 34vw)"
-              alt="Epic Surf"
-              loading="lazy"
-            />
-             <div class="b-overlay">
-                <div class="b-content">
-                    <h3>Epic Surf Session</h3>
-                    <p>Wediombo Beach</p>
-                </div>
-            </div>
-          </div>
-
-          <!-- Top Right 1 -->
-          <div class="b-card b-sub1">
-              <Image src={memories} quality={86} alt="Memories" loading="lazy" />
-              <div class="b-overlay">
-                <div class="b-content">
-                    <h4>Memories</h4>
-                    <p>Good times</p>
-                </div>
-            </div>
-          </div>
-
-          <!-- Top Right 2 -->
-          <div class="b-card b-sub2">
-              <Image src={fun} quality={86} alt="Fun" loading="lazy" />
-               <div class="b-overlay">
-                <div class="b-content">
-                    <h4>Beach Fun</h4>
-                    <p>Activities</p>
-                </div>
-            </div>
-          </div>
-
-          <!-- Bottom Right Wide -->
-          <div class="b-card b-wide">
-               <Image
-                 src={sunrise}
-                 quality={86}
-                 widths={[480, 620, 699]}
-                 sizes="min(605px, 49vw)"
-                 alt="Sunrise"
-                 loading="lazy"
-               />
-               <div class="b-overlay">
-                <div class="b-content">
-                    <h4>Sunrise Session</h4>
-                    <p>Golden Hour</p>
-                </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   </div>
+
+  <dialog id="photo-viewer" aria-label="Surf trip photos">
+    <button aria-label="Close photo" autofocus>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+    </button>
+    <div class="stage"></div>
+    <div class="controls">
+      <button aria-label="Previous photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+      <output aria-live="polite"></output>
+      <button aria-label="Next photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+    </div>
+  </dialog>
 </section>
 
-<style>
-  .gallery {
-    background: transparent;
-    position: relative;
-    overflow: visible;
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".gallery-grid a"));
+  const more = document.querySelector<HTMLDetailsElement>("#gallery-more");
+  const actions = document.querySelector<HTMLElement>(".gallery-actions");
+
+  if (more && actions) {
+    const toggle = actions.querySelector("button")!;
+    const label = toggle.querySelector("span")!;
+    const status = actions.querySelector("p")!;
+    const first = more.querySelector("a")!;
+    const previewCount = links.indexOf(first);
+    const expandLabel = label.textContent;
+
+    // The native disclosure and direct photo links also work without scripts.
+    more.querySelector("summary")!.hidden = true;
+    actions.hidden = false;
+    toggle.addEventListener("click", () => {
+      more.open = !more.open;
+      toggle.setAttribute("aria-expanded", String(more.open));
+      label.textContent = more.open ? "Show Less" : expandLabel;
+      status.textContent = `Showing ${more.open ? links.length : previewCount} of ${links.length} photos`;
+      const target = more.open ? first : toggle;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
   }
+
+  const viewer = document.querySelector<HTMLDialogElement>("#photo-viewer");
+  if (viewer && typeof viewer.showModal === "function") {
+    const [close, prev, next] = viewer.querySelectorAll("button");
+    const stage = viewer.querySelector<HTMLElement>(".stage")!;
+    const counter = viewer.querySelector("output")!;
+    let trigger: HTMLAnchorElement;
+    let current = 0;
+
+    function show(index: number) {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      const image = new Image();
+      image.alt = link.querySelector("img")!.alt;
+      image.src = link.href;
+      stage.replaceChildren(image);
+      counter.value = `${current + 1} / ${links.length}`;
+      counter.setAttribute("aria-label", `${counter.value}. ${image.alt}`);
+    }
+
+    links.forEach((link, index) => {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        show(index);
+        viewer.showModal();
+      });
+    });
+
+    close.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("close", () => trigger.focus({ preventScroll: true }));
+    prev.addEventListener("click", () => show(current - 1));
+    next.addEventListener("click", () => show(current + 1));
+    viewer.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        show(current + (event.key === "ArrowLeft" ? -1 : 1));
+      }
+      if (event.key === "Tab" && document.activeElement === (event.shiftKey ? close : next)) {
+        event.preventDefault();
+        (event.shiftKey ? next : close).focus();
+      }
+    });
+
+    let start: Touch | undefined;
+    stage.addEventListener("touchstart", event => {
+      start = event.touches.length === 1 ? event.touches[0] : undefined;
+    }, { passive: true });
+    stage.addEventListener("touchend", event => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY))) {
+        show(current + (dx < 0 ? 1 : -1));
+      }
+      start = undefined;
+    });
+  }
+</script>
+
+<style>
   .gallery-wrapper {
-    width: 100%;
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 0 var(--space-5);
+    container-type: inline-size;
+    max-width: 1060px;
+    margin: auto;
   }
   .gallery-sticker {
-    bottom: 80%;
-    right: 59%;
+    top: var(--space-5);
+    right: calc(50% + 160px);
     height: 220px;
     z-index: var(--layer-art-front);
-  }
-
-  /* Mobile Masonry Layout */
-  .gallery-mobile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .m-masonry-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-  }
-
-  .m-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .m-card {
-    position: relative;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    width: 100%;
-    background: #f0f0f0;
-    box-shadow: none;
-  }
-
-  .m-card.h-short {
-    height: 160px;
-  }
-  .m-card.h-tall {
-    height: 240px;
-  }
-
-  .m-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-  }
-
-  /* Subtle zoom on touch/hover */
-  .m-card:hover img {
-    transform: scale(1.03);
-  }
-
-  /* Minimal Overlay for Key Shots */
-  .m-overlay-mini {
-    position: absolute;
-    bottom: 10px;
-    left: 10px;
-    background: rgba(0, 0, 0, 0.6);
-    padding: var(--space-1) 10px;
-    border-radius: var(--radius-lg);
-    backdrop-filter: blur(4px);
-  }
-  .m-overlay-mini span {
-    color: var(--color-surface);
-    font-size: 0.65rem;
-    font-weight: var(--weight-bold);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  /* Hidden Items Logic */
-  .m-masonry-grid.enhanced .hidden-item {
-    display: none;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-
-  .m-masonry-grid.enhanced .hidden-item.show {
-    display: block;
-    opacity: 1;
-    animation: fadeIn 0.5s ease forwards;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Minimal Button */
-  .mobile-expand-section {
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    margin-top: var(--space-2);
-  }
-
-  .expand-btn-text {
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid #e0e0e0;
-    border-radius: 30px;
-    padding: 10px var(--space-6);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: 0.85rem;
-    font-weight: var(--weight-semibold);
-    color: #666;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    backdrop-filter: blur(5px);
-  }
-
-  .expand-btn-text[hidden] {
-    display: none;
-  }
-
-  .expand-btn-text:active {
-    background: #f5f5f5;
-    transform: scale(0.98);
-  }
-
-  .expand-btn-text svg {
-    transition: transform 0.3s ease;
-    width: 16px;
-    height: 16px;
-  }
-
-  .expand-btn-text.expanded svg {
-    transform: rotate(180deg);
-  }
-  .expand-btn-text.expanded {
-    background: #333;
-    color: var(--color-surface);
-    border-color: #333;
-  }
-
-  /* Desktop gallery */
-  .bento-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    grid-template-rows: 250px 250px;
-    gap: var(--space-5);
-    max-width: 1100px;
-    margin: 0 auto;
-    grid-template-areas:
-      "main sub1 sub2"
-      "main wide wide";
-  }
-
-  .b-card {
-    position: relative;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    cursor: pointer;
-    box-shadow: var(--shadow-card);
-  }
-
-  .b-main {
-    grid-area: main;
-  }
-  .b-sub1 {
-    grid-area: sub1;
-  }
-  .b-sub2 {
-    grid-area: sub2;
-  }
-  .b-wide {
-    grid-area: wide;
-  }
-
-  .b-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .b-card:hover img {
-    transform: scale(1.05); /* Gentle zoom */
-  }
-
-  /* Professional Dark Overlay on Hover */
-  .b-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 60%);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: var(--space-6);
-  }
-
-  .b-card:hover .b-overlay {
-    opacity: 1;
-  }
-
-  .b-content {
-    transform: translateY(10px);
-    transition: transform 0.4s ease;
-  }
-
-  .b-card:hover .b-content {
-    transform: translateY(0);
-  }
-
-  .b-content h3 {
-    font-size: 1.8rem;
-    font-weight: var(--weight-bold);
-    color: var(--color-surface);
-    margin: 0 0 6px;
-  }
-  .b-content h4 {
-    font-size: 1.4rem;
-    font-weight: var(--weight-bold);
-    color: var(--color-surface);
-    margin: 0 0 var(--space-1);
-  }
-  .b-content p {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.9);
-    margin: 0;
-  }
-
-  /* Responsive Display */
-  @media (min-width: 768px) {
-    .gallery-wrapper {
-      padding: 0 var(--space-10);
-    }
-    .gallery-mobile {
-      display: none;
-    }
-  }
-  @media (min-width: 1200px) {
-    .gallery-wrapper {
-      padding: 0 var(--space-15);
-    }
-  }
-  @media (max-width: 480px) {
-    .gallery-wrapper {
-      padding: 0 var(--space-4);
-    }
-  }
-  @media (max-width: 360px) {
-    .gallery-wrapper {
-      padding: 0 var(--space-3);
-    }
   }
   @media (max-width: 768px) {
     .gallery-sticker {
@@ -443,29 +179,101 @@ const mobileSizes = "(max-width: 360px) calc(50vw - 38px), (max-width: 480px) ca
       transform: translateX(-50%);
     }
   }
-  @media (max-width: 767px) {
-    .gallery-desktop {
-      display: none;
+
+  details:not([open]) > :global(.gallery-grid) { display: none; }
+  .gallery-actions, summary {
+    margin-top: var(--space-6);
+    text-align: center;
+    color: var(--color-body);
+    font-size: var(--text-sm);
+  }
+  summary { cursor: pointer; }
+  #gallery-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-6);
+    margin-top: var(--space-3);
+    min-height: 50px;
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--color-ink);
+    background: var(--color-brand);
+    cursor: pointer;
+  }
+  #gallery-toggle:hover { background: var(--color-accent); }
+  [aria-expanded="true"] svg { transform: rotate(180deg); }
+
+  :global(html):has(#photo-viewer[open]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  dialog {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: #101418;
+    color: var(--color-surface);
+    padding: max(8px, env(safe-area-inset-top)) env(safe-area-inset-right)
+      max(8px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+  dialog button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    color: inherit;
+    background: var(--color-ink);
+    cursor: pointer;
+  }
+  dialog button:is(:hover, :focus-visible) {
+    background: var(--color-brand);
+    color: var(--color-ink);
+  }
+  dialog > button {
+    justify-self: end;
+    margin-right: var(--space-3);
+  }
+  .stage {
+    min-width: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .stage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  output {
+    min-width: 5em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    dialog[open] {
+      grid-template-columns: minmax(0, 1fr) 72px;
+      grid-template-rows: auto 1fr;
     }
+    dialog > button { grid-column: 2; }
+    .stage { grid-area: 1 / 1 / 3 / 2; }
+    .controls { flex-direction: column; gap: var(--space-2); }
   }
 </style>
-
-<script>
-  const grid = document.getElementById("mobileGrid");
-  const button = document.getElementById("mobileExpandBtn");
-  const label = button?.querySelector(".btn-text");
-
-  if (grid && button && label) {
-    const photos = grid.querySelectorAll(".hidden-item");
-    button.addEventListener("click", () => {
-      const expand = button.getAttribute("aria-expanded") !== "true";
-      photos.forEach(photo => photo.classList.toggle("show", expand));
-      button.classList.toggle("expanded", expand);
-      button.setAttribute("aria-expanded", String(expand));
-      label.textContent = expand ? "Close Gallery" : "Load More Photos";
-      if (!expand) document.getElementById("gallery")?.scrollIntoView();
-    });
-    grid.classList.add("enhanced");
-    button.hidden = false;
-  }
-</script>
