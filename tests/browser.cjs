@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 module.exports = async function check(run) {
   const errors = [];
   const fixtures = new Map();
-  const types = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.html': 'text/html' };
+  const types = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.html': 'text/html' };
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     const file = path === '/' ? '/index.html' : path;

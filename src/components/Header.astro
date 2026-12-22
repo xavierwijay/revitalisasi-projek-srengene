@@ -1,23 +1,36 @@
 ---
+import { Image } from "astro:assets";
+import logo from "../../public/img/srngengelogoo.png";
 import { navigation } from "../data/navigation";
 ---
 
 <header class="header" id="header">
   <div class="header-container">
     <a href="#" class="logo-link" aria-label="Srengenge Home">
-      <img
-        src="/img/srngengelogoo.png"
+      <Image
+        src={logo}
+        quality={94}
+        style={{ aspectRatio: `${logo.width} / ${logo.height}` }}
+        widths={[128, 192, 288]}
+        sizes="(max-width: 768px) 86px, 96px"
         alt="Srengenge Logo"
         class="logo"
         loading="eager"
-        fetchpriority="high"
       />
     </a>
 
     <nav class="nav-menu" role="navigation" aria-label="Main navigation">
       {navigation.map(({ id, label, image }) => (
         <a href={`#${id}`} class={id === "contact" ? "btn btn-outline" : "nav-link"} aria-label={id === "contact" ? "Contact Us" : label}>
-          <img src={`/img/${image}`} alt={label} class={`nav-icon nav-icon-${id === "review" ? "reviews" : id}`} />
+          <Image
+            src={image}
+            widths={[128, 200, 254]}
+            sizes="100px"
+            quality={94}
+            style={{ aspectRatio: `${image.width} / ${image.height}` }}
+            alt={label}
+            class={`nav-icon nav-icon-${id === "review" ? "reviews" : id}`}
+          />
         </a>
       ))}
     </nav>
@@ -55,7 +68,15 @@ import { navigation } from "../data/navigation";
   >
     {navigation.map(({ id, label, image }) => (
       <a href={`#${id}`} class="mobile-link" aria-label={id === "contact" ? "Contact Us" : label}>
-        <img src={`/img/${image}`} alt={label} class={`mobile-icon mobile-icon-${id === "review" ? "reviews" : id}`} />
+        <Image
+          src={image}
+          widths={[128, 200, 254]}
+          sizes="100px"
+          quality={94}
+          style={{ aspectRatio: `${image.width} / ${image.height}` }}
+          alt={label}
+          class={`mobile-icon mobile-icon-${id === "review" ? "reviews" : id}`}
+        />
       </a>
     ))}
   </nav>
@@ -174,6 +195,7 @@ import { navigation } from "../data/navigation";
   }
 
   .logo {
+    width: auto;
     height: 50px;
     transition: var(--transition);
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));

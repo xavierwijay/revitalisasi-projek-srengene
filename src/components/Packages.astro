@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import title from "../../public/img/title/PNGPACKAGES.png";
 import PackageCard from "./PackageCard.astro";
 import { packages } from "../data/packages";
 ---
@@ -11,10 +13,13 @@ import { packages } from "../data/packages";
 >
   <div class="container">
     <header class="section-header">
-      <img
+      <Image
         id="packages-title"
         class="section-art"
-        src="/img/title/PNGPACKAGES.png"
+        src={title}
+        quality={94}
+        widths={[176, 352, 704, 1056]}
+        sizes="(max-width: 768px) 176px, 352px"
         alt="Packages"
       />
       <p class="section-subtitle">

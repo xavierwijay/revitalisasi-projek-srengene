@@ -1,13 +1,18 @@
 ---
+import { Image } from "astro:assets";
+import title from "../../public/img/title/PNGCONTACTUS.png";
 import { businessName, email, instagram, instagramHandle, phoneLabel, whatsapp } from "../data/business";
 ---
 
 <section class="section contact" id="contact">
   <div class="container">
     <header class="section-header">
-      <img
+      <Image
         class="section-art section-art-short"
-        src="/img/title/PNGCONTACTUS.png"
+        src={title}
+        quality={94}
+        widths={[288, 480, 576, 960]}
+        sizes="(max-width: 768px) min(283px, 100vw - 24px), 472px"
         alt="Contact Us"
         loading="lazy"
       />

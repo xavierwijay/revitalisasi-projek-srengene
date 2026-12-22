@@ -1,28 +1,38 @@
 ---
+import { Image } from "astro:assets";
+import bird from "../../public/img/stiker/stikerburung.png";
+import palm from "../../public/img/stiker/stikerkelapa.png";
+import star from "../../public/img/stiker/stikerbintang2.png";
+import spark from "../../public/img/stiker/stikerbintang.png";
+import title from "../../public/img/title/judulaboutus.png";
+import connection from "../../public/img/aboutus/aboutus1.png";
+import passion from "../../public/img/aboutus/aboutus2.png";
+import beginner from "../../public/img/aboutus/aboutus3.png";
+import community from "../../public/img/aboutus/aboutus4.png";
 const highlights = [
   {
     title: "Genuine connection",
     description: "Kami menawarkan pengalaman seperti main bersama teman terdekat!",
     alt: "Genuine Connection",
-    image: "/img/aboutus/aboutus1.png",
+    image: connection,
   },
   {
     title: "Beginner friendly spot",
     description: "Dari pemula sampai pro Semua bisa main disini!",
     alt: "Beginner Friendly",
-    image: "/img/aboutus/aboutus3.png",
+    image: beginner,
   },
   {
     title: "Melibatkan masyarakat",
     description: "Makanan dari lingkungan setempat, menggandeng komunitas surfer lokal",
     alt: "Local Community",
-    image: "/img/aboutus/aboutus4.png",
+    image: community,
   },
   {
     title: "Fueled by passion",
     description: "Bukan money oriented tapi berjalan atas kecintaan terhadap laut",
     alt: "Passion",
-    image: "/img/aboutus/aboutus2.png",
+    image: passion,
   },
 ];
 ---
@@ -30,15 +40,42 @@ const highlights = [
 <section class="section about" id="about">
   <div class="container">
     <!-- About Section Stickers -->
-    <img src="/img/stiker/stikerburung.png" alt="Decorative sticker" class="sticker about-sticker-1" loading="lazy" />
-    <img src="/img/stiker/stikerkelapa.png" alt="Decorative sticker" class="sticker about-sticker-2" loading="lazy" />
-    <img src="/img/stiker/stikerbintang2.png" alt="Decorative sticker" class="sticker about-sticker-3" loading="lazy" />
-    <img src="/img/stiker/stikerbintang.png" alt="Decorative sticker" class="sticker about-sticker-4" loading="lazy" />
+    <Image src={bird} quality={91} alt="Decorative sticker" class="sticker about-sticker-1" loading="lazy" />
+    <Image
+      src={palm}
+      quality={91}
+      widths={[160, 224, 448, 640]}
+      sizes="(max-width: 768px) 126px, 209px"
+      alt="Decorative sticker"
+      class="sticker about-sticker-2"
+      loading="lazy"
+    />
+    <Image
+      src={star}
+      quality={92}
+      widths={[80, 160, 240]}
+      sizes="(max-width: 768px) 72px, 52px"
+      alt="Decorative sticker"
+      class="sticker about-sticker-3"
+      loading="lazy"
+    />
+    <Image
+      src={spark}
+      quality={92}
+      widths={[64, 128, 212]}
+      sizes="52px"
+      alt="Decorative sticker"
+      class="sticker about-sticker-4"
+      loading="lazy"
+    />
 
     <header class="section-header">
-      <img
+      <Image
         class="section-art section-art-tall"
-        src="/img/title/judulaboutus.png"
+        src={title}
+        quality={94}
+        widths={[350, 700, 875, 1750]}
+        sizes="(max-width: 768px) min(350px, 100vw - 40px), min(875px, 100vw - 48px)"
         alt="About Us"
         loading="lazy"
       />
@@ -55,7 +92,7 @@ const highlights = [
               <article class="about-card">
                 <span class="card-number">{String(index + 1).padStart(2, "0")}</span>
                 <div class="card-image-wrapper">
-                  <img src={image} alt={alt} class="card-image" loading="lazy" />
+                  <Image src={image} quality={86} alt={alt} class="card-image" loading="lazy" />
                 </div>
                 <div class="card-content">
                   <h3 class="card-title">{title}</h3>

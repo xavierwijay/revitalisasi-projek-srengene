@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import title from "../../public/img/title/PNGREVIEW.png";
+import avatar from "../../public/img/usersvgg.png";
 import { mapsListing } from "../data/business";
 import { testimonials } from "../data/reviews";
 ---
@@ -6,8 +9,11 @@ import { testimonials } from "../data/reviews";
 <section class="section reviews" id="review">
   <div class="container">
     <header class="section-header">
-      <img
-        src="/img/title/PNGREVIEW.png"
+      <Image
+        src={title}
+        quality={94}
+        widths={[250, 500, 750]}
+        sizes="(max-width: 768px) 210px, 250px"
         alt="Reviews"
         class="section-art section-art-short"
       />
@@ -22,7 +28,7 @@ import { testimonials } from "../data/reviews";
               <div class="review-card">
                 <div class="card-header">
                   <div class="reviewer-avatar">
-                     <img src="/img/usersvgg.png" alt={alt} />
+                     <Image src={avatar} quality={90} widths={[50, 100, 150]} sizes="50px" alt={alt} />
                   </div>
                   <div class="reviewer-meta">
                     <h4 class="reviewer-name">{name}</h4>

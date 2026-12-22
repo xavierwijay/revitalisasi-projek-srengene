@@ -1,16 +1,33 @@
 ---
+import { Image } from "astro:assets";
+import starfish from "../../public/img/stiker/bintanglaut.png";
+import title from "../../public/img/title/PNGGALLERY.png";
+import surf from "../../public/img/gallery/g1.png";
+import memories from "../../public/img/gallery/g6.png";
+import fun from "../../public/img/gallery/g3.png";
+import sunrise from "../../public/img/gallery/g5.png";
+import activities from "../../public/img/mobile/m-g3.png";
+import food from "../../public/img/mobile/m-g2.png";
+import morning from "../../public/img/mobile/m-g4.png";
+import training from "../../public/img/mobile/m-g5.png";
+
+const mobileSizes = "(max-width: 360px) calc(50vw - 38px), (max-width: 480px) calc(50vw - 42px), calc(50vw - 46px)";
 ---
 
 <section class="section gallery" id="gallery">
   <div class="container">
-    <img
-      src="/img/stiker/bintanglaut.png"
+    <Image
+      src={starfish}
+      quality={91}
       alt="Decorative sticker"
       class="sticker gallery-sticker"
     />
     <header class="section-header">
-      <img
-        src="/img/title/PNGGALLERY.png"
+      <Image
+        src={title}
+        quality={94}
+        widths={[156, 308, 616, 924]}
+        sizes="(max-width: 768px) 154px, 307px"
         alt="Gallery"
         class="section-art"
       />
@@ -26,29 +43,50 @@
           <!-- Column 1 -->
           <div class="m-col">
               <div class="m-card h-tall">
-                <img src="/img/gallery/g1.png" alt="Epic Surf" loading="lazy" />
+                <Image
+                  src={surf}
+                  quality={86}
+                  widths={[320, 470]}
+                  sizes="(max-width: 767px) calc(50vw - 42px), min(409px, 34vw)"
+                  alt="Epic Surf"
+                  loading="lazy"
+                />
                  <div class="m-overlay-mini"><span>Highlight</span></div>
               </div>
               <div class="m-card h-short">
-                <img src="/img/mobile/m-g3.png" alt="Activities" loading="lazy" />
+                <Image
+                  src={activities}
+                  quality={86}
+                  widths={[240, 351]}
+                  sizes={mobileSizes}
+                  alt="Activities"
+                  loading="lazy"
+                />
               </div>
               <!-- Hidden Items Col 1 -->
               <div class="hidden-item m-card h-short">
-                 <img src="/img/mobile/m-g4.png" alt="Sunrise" loading="lazy" />
+                 <Image
+                   src={morning}
+                   quality={86}
+                   widths={[240, 352, 439]}
+                   sizes={mobileSizes}
+                   alt="Sunrise"
+                   loading="lazy"
+                 />
               </div>
           </div>
 
           <!-- Column 2 -->
           <div class="m-col">
               <div class="m-card h-short">
-                <img src="/img/mobile/m-g2.png" alt="Food" loading="lazy" />
+                <Image src={food} quality={86} widths={[240, 339]} sizes={mobileSizes} alt="Food" loading="lazy" />
               </div>
               <div class="m-card h-tall">
-                 <img src="/img/gallery/g6.png" alt="Memories" loading="lazy" />
+                 <Image src={memories} quality={86} alt="Memories" loading="lazy" />
               </div>
                <!-- Hidden Items Col 2 -->
               <div class="hidden-item m-card h-tall">
-                 <img src="/img/mobile/m-g5.png" alt="Training" loading="lazy" />
+                 <Image src={training} quality={86} widths={[288, 479]} sizes={mobileSizes} alt="Training" loading="lazy" />
               </div>
           </div>
         </div>
@@ -67,7 +105,14 @@
         <div class="bento-grid">
           <!-- Main Large Feature (Left) -->
           <div class="b-card b-main">
-            <img src="/img/gallery/g1.png" alt="Epic Surf" loading="lazy" />
+            <Image
+              src={surf}
+              quality={86}
+              widths={[320, 470]}
+              sizes="(max-width: 767px) calc(50vw - 42px), min(409px, 34vw)"
+              alt="Epic Surf"
+              loading="lazy"
+            />
              <div class="b-overlay">
                 <div class="b-content">
                     <h3>Epic Surf Session</h3>
@@ -78,7 +123,7 @@
 
           <!-- Top Right 1 -->
           <div class="b-card b-sub1">
-              <img src="/img/gallery/g6.png" alt="Memories" loading="lazy" />
+              <Image src={memories} quality={86} alt="Memories" loading="lazy" />
               <div class="b-overlay">
                 <div class="b-content">
                     <h4>Memories</h4>
@@ -89,7 +134,7 @@
 
           <!-- Top Right 2 -->
           <div class="b-card b-sub2">
-              <img src="/img/gallery/g3.png" alt="Fun" loading="lazy" />
+              <Image src={fun} quality={86} alt="Fun" loading="lazy" />
                <div class="b-overlay">
                 <div class="b-content">
                     <h4>Beach Fun</h4>
@@ -100,7 +145,14 @@
 
           <!-- Bottom Right Wide -->
           <div class="b-card b-wide">
-               <img src="/img/gallery/g5.png" alt="Sunrise" loading="lazy" />
+               <Image
+                 src={sunrise}
+                 quality={86}
+                 widths={[480, 620, 699]}
+                 sizes="min(605px, 49vw)"
+                 alt="Sunrise"
+                 loading="lazy"
+               />
                <div class="b-overlay">
                 <div class="b-content">
                     <h4>Sunrise Session</h4>
