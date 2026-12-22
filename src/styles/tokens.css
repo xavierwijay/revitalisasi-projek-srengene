@@ -1,0 +1,76 @@
+:root {
+  /* Palette */
+  --color-brand: #ed9a55;
+  --color-brand-dark: #d88a45;
+  --color-accent: #ff9f43;
+  --color-paper: #fdfbf7;
+  --color-surface: #fff;
+  --color-cool: #f0f2f5;
+  --color-ink: #1f2937;
+  --color-body: #4b5563;
+  --color-muted: #6b7280;
+  --color-focus: #153952;
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--color-brand),
+    var(--color-brand-dark)
+  );
+
+  /* Type */
+  --font-body: "Poppins", sans-serif;
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-body: 1rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.25rem;
+  --text-heading: 1.5rem;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* Spacing and layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-15: 60px;
+  --space-20: 80px;
+  --page-width: 1200px;
+  --page-gutter: var(--space-6);
+  --header-height: 80px;
+
+  /* Surfaces and interaction */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-card: 24px;
+  --radius-pill: 50px;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-brand: 0 4px 12px rgba(237, 154, 85, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Preserve existing stacking contexts, including decorative art. */
+  --layer-overlay: 1;
+  --layer-content: 2;
+  --layer-controls: 10;
+  --layer-header: 1000;
+  --layer-menu: 1001;
+  --layer-floating: 1002;
+  --layer-art: 9999;
+  --layer-art-front: 99999;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-gutter: var(--space-5);
+    --header-height: 75px;
+  }
+}

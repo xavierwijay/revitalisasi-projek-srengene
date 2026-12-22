@@ -30,20 +30,20 @@ const highlights = [
 <section class="section about" id="about">
   <div class="container">
     <!-- About Section Stickers -->
-    <img src="/img/stiker/stikerburung.png" alt="Decorative sticker" class="about-sticker about-sticker-1" loading="lazy" />
-    <img src="/img/stiker/stikerkelapa.png" alt="Decorative sticker" class="about-sticker about-sticker-2" loading="lazy" />
-    <img src="/img/stiker/stikerbintang2.png" alt="Decorative sticker" class="about-sticker about-sticker-3" loading="lazy" />
-    <img src="/img/stiker/stikerbintang.png" alt="Decorative sticker" class="about-sticker about-sticker-4" loading="lazy" />
+    <img src="/img/stiker/stikerburung.png" alt="Decorative sticker" class="sticker about-sticker-1" loading="lazy" />
+    <img src="/img/stiker/stikerkelapa.png" alt="Decorative sticker" class="sticker about-sticker-2" loading="lazy" />
+    <img src="/img/stiker/stikerbintang2.png" alt="Decorative sticker" class="sticker about-sticker-3" loading="lazy" />
+    <img src="/img/stiker/stikerbintang.png" alt="Decorative sticker" class="sticker about-sticker-4" loading="lazy" />
 
     <header class="section-header">
       <img
-        class="about-title-image"
+        class="section-art section-art-tall"
         src="/img/title/judulaboutus.png"
         alt="About Us"
         loading="lazy"
       />
       <p class="section-subtitle">
-        Srengenge tumbuh dari cinta pada laut dan irama selancar. Sebagai penyedia <strong style="color: var(--primary-color)">layanan surf trip authentic di Pantai Wediombo, Gunung Kidul — salah satu spot surfing terbaik di Jawa Tengah</strong>, kami mengajakmu menjelajah dengan tempo pelan, membangun cerita, dan merayakan hangatnya budaya pesisir.
+        Srengenge tumbuh dari cinta pada laut dan irama selancar. Sebagai penyedia <strong>layanan surf trip authentic di Pantai Wediombo, Gunung Kidul — salah satu spot surfing terbaik di Jawa Tengah</strong>, kami mengajakmu menjelajah dengan tempo pelan, membangun cerita, dan merayakan hangatnya budaya pesisir.
       </p>
     </header>
 
@@ -83,40 +83,83 @@ const highlights = [
 </section>
 
 <style>
-  .about {
+  .about::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(to bottom, var(--color-surface), transparent);
+    z-index: var(--layer-overlay);
+  }
+
+  .about .container {
     position: relative;
-    padding-bottom: 60px;
+    z-index: var(--layer-content);
+    overflow: visible;
+  }
+
+  .section-subtitle strong {
+    color: var(--color-brand);
+  }
+
+  .about-sticker-1 {
+    top: -100px;
+    left: 0;
+    height: 180px;
+  }
+
+  .about-sticker-2 {
+    top: -10px;
+    right: clamp(-4%, (var(--page-width) - 100vw)/2, 0px);
+    height: 250px;
+  }
+
+  .about-sticker-3 {
+    bottom: 70%;
+    left: 10%;
+    height: 50px;
+  }
+
+  .about-sticker-4 {
+    bottom: 95%;
+    right: 12%;
+    height: 70px;
+  }
+
+  .about {
+    background: transparent;
+    overflow-x: clip;
+    position: relative;
+    padding-bottom: var(--space-15);
   }
 
   .about-carousel-container {
     position: relative;
-    padding: 20px 0;
+    padding: var(--space-5) 0;
   }
 
   .about-swiper {
-    padding: 20px 4px 40px !important; /* Safety padding for shadows */
-    overflow: visible !important;
-  }
-
-  .swiper-slide {
-    height: auto;
-    display: flex;
-    justify-content: center;
+    padding: var(--space-5) var(--space-1) var(--space-10); /* Safety padding for shadows */
+    overflow: visible;
   }
 
   /* Card Styles */
   .about-card {
-    background: white;
-    border-radius: 24px;
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
     overflow: hidden;
     position: relative;
     width: 100%;
     height: 100%;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05); /* Soft shadow */
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: var(--shadow-card); /* Soft shadow */
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(0,0,0,0.03);
+    border: 1px solid rgba(0, 0, 0, 0.03);
   }
 
   .about-card:hover {
@@ -131,7 +174,7 @@ const highlights = [
     font-size: 3rem;
     font-weight: 900;
     color: rgba(237, 154, 85, 0.15); /* Brand color transparent */
-    z-index: 1;
+    z-index: var(--layer-overlay);
     line-height: 1;
   }
 
@@ -142,6 +185,8 @@ const highlights = [
   }
 
   .card-image {
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-4);
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -153,26 +198,27 @@ const highlights = [
   }
 
   .card-content {
-    padding: 24px;
+    overflow: hidden;
+    padding: var(--space-6);
     flex: 1;
     display: flex;
     flex-direction: column;
     text-align: center;
     position: relative;
-    z-index: 2;
+    z-index: var(--layer-content);
   }
 
   .card-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #1f2937;
-    margin-bottom: 12px;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    color: var(--color-ink);
+    margin-bottom: var(--space-3);
     line-height: 1.3;
   }
 
   .card-description {
     font-size: 0.95rem;
-    color: #4b5563;
+    color: var(--color-body);
     line-height: 1.6;
     margin: 0;
   }
@@ -185,65 +231,116 @@ const highlights = [
     transform: translateY(-50%);
     width: 48px;
     height: 48px;
-    background: white;
+    background: var(--color-surface);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     cursor: pointer;
-    z-index: 10;
-    color: #ed9a55;
+    z-index: var(--layer-controls);
+    color: var(--color-brand);
     transition: all 0.3s ease;
   }
 
   .swiper-nav-btn:hover {
-    background: #ed9a55;
-    color: white;
+    background: var(--color-brand);
+    color: var(--color-surface);
     transform: translateY(-50%) scale(1.1);
   }
 
-  .prev-btn { left: -24px; }
-  .next-btn { right: -24px; }
-
-  /* Hide navigation on large screens (Desktop) where all items are visible */
-  @media (min-width: 1280px) {
-    .swiper-nav-btn {
-      display: none !important;
-    }
+  .prev-btn {
+    left: -24px;
+  }
+  .next-btn {
+    right: -24px;
   }
 
-  /* Breakpoints logic */
-  
-  /* Mobile (Default) */
   .swiper-slide {
+    height: auto;
+    display: flex;
+    justify-content: center;
     width: 100%;
   }
 
-  /* Tablet (iPad Portrait & Landscape) */
+  @media (max-width: 1080px) {
+    .about {
+      overflow: hidden;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .about {
+      background: linear-gradient(135deg, var(--color-cool), #e5e7eb);
+      overflow: visible;
+    }
+    .sticker {
+      z-index: var(--layer-art);
+    }
+    .about-sticker-1,
+    .about-sticker-2 {
+      transform: translateX(-50%);
+      z-index: var(--layer-art-front);
+    }
+    .about-sticker-1 {
+      height: 130px;
+      top: 92%;
+      left: 65%;
+    }
+    .about-sticker-2 {
+      height: 150px;
+      top: -15%;
+      right: 78%;
+    }
+    .about-sticker-3 {
+      height: 70px;
+      bottom: 49%;
+      left: 2%;
+    }
+    .about-sticker-4 {
+      right: -1%;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .swiper-wrapper {
+      align-items: stretch;
+    }
+    .swiper-slide {
+      align-items: stretch;
+      padding: 0 var(--space-5);
+    }
+  }
+
+  /* All four slides fit at the final Swiper breakpoint. */
+  @media (min-width: 1280px) {
+    .swiper-nav-btn {
+      display: none;
+    }
+  }
+
   @media (min-width: 640px) {
     .swiper-slide {
       width: auto; /* Let slidesPerView handle it */
     }
-    
-    .about-card {
-        height: 100%; /* Force equal height */
-    }
-    
+
     .card-content {
-        justify-content: flex-start; /* Align top */
+      justify-content: flex-start; /* Align top */
     }
   }
 
   @media (max-width: 1024px) {
-      .swiper-nav-btn {
-          width: 44px;
-          height: 44px;
-      }
-      .prev-btn { left: -10px; }
-      .next-btn { right: -10px; }
+    .swiper-nav-btn {
+      width: 44px;
+      height: 44px;
+    }
+    .prev-btn {
+      left: -10px;
+    }
+    .next-btn {
+      right: -10px;
+    }
   }
-
 </style>
 
 <script>

@@ -13,7 +13,7 @@ import { packages } from "../data/packages";
     <header class="section-header">
       <img
         id="packages-title"
-        class="packages-title-image"
+        class="section-art"
         src="/img/title/PNGPACKAGES.png"
         alt="Packages"
       />
@@ -47,31 +47,64 @@ import { packages } from "../data/packages";
 </section>
 
 <style>
+  .packages-swiper .swiper-nav-button {
+    border: 0;
+    border-radius: 50%;
+    background: rgba(237, 154, 85, 0.9);
+    box-shadow: var(--shadow-lg);
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .packages-swiper .swiper-nav-button:hover {
+    background: var(--color-brand);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .packages-swiper .swiper-nav-button :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .packages-pagination {
+    margin-top: var(--space-5);
+  }
+
   /* Base Layout */
   .packages-section {
     background: transparent;
-    padding: 60px 0 80px;
+    padding: var(--space-15) 0 var(--space-20);
     overflow: hidden; /* Prevent horizontal scroll on body */
   }
 
   .packages-swiper-container {
-    padding: 40px 0; /* Padding top/bottom for shadows */
+    margin-top: var(--space-5);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-10) 0; /* Padding top/bottom for shadows */
     overflow: visible;
   }
 
   /* Swiper visible overflow to show shadows/peeking slides */
   .packages-swiper {
-    overflow: visible !important;
+    --swiper-navigation-sides-offset: -14px;
+    --swiper-navigation-color: var(--color-surface);
+    margin: 0;
+    max-width: var(--page-width);
+    width: 100%;
+    overflow: visible;
   }
 
   /* Swiper wrapper adjustment for equal height */
-  :global(.packages-swiper .swiper-wrapper) {
+  .swiper-wrapper {
     align-items: stretch;
   }
 
   /* Swiper Slide Height Fix */
   .swiper-slide {
-    height: auto !important;
+    height: auto;
     display: flex;
     justify-content: center;
     padding: 10px;
@@ -81,17 +114,20 @@ import { packages } from "../data/packages";
   /* Mobile: Force slide width for centering + peek */
   @media (max-width: 639px) {
     .swiper-slide {
-        width: 85%; /* Shows ~7.5% of neighbors */
+      width: 85%; /* Shows ~7.5% of neighbors */
     }
   }
 
   /* Active State for Mobile only (Scaled up) */
   @media (max-width: 767px) {
-    :global(.swiper-slide-active .pkg-card) {
+    .swiper-slide-active :global(.pkg-card) {
       transform: scale(1.02);
-      box-shadow: 0 20px 40px rgba(237, 154, 85, 0.15);
-      border-color: rgba(237, 154, 85, 0.2);
-      z-index: 2;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .packages-section {
+      overflow: visible;
     }
   }
 </style>
