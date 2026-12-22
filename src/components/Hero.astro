@@ -1,5 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
+import { title } from "../data/metadata";
+import { businessName } from "../data/business";
 import lettering from "../../public/img/herotext1.png";
 import hero from "../../public/img/hero1.png";
 
@@ -15,7 +17,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       quality={94}
       widths={[520, 600, 701]}
       sizes="(max-width: 768px) min(500px, 100vw - 48px), (min-width: 1024px) and (max-width: 1194px) and (orientation: landscape) 650px, (min-width: 834px) and (max-width: 1023px) and (orientation: portrait) 550px, 600px"
-      alt="Srengenge Surf Camp Pantai Wediombo - Pengalaman Selancar Authentic di Yogyakarta"
+      alt={businessName}
       class="hero-title"
       loading="eager"
       fetchpriority="high"
@@ -29,7 +31,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       </a>
     </div>
     <h1 class="hero-seo-h1">
-      Srengenge Surf Camp — Surf Trip &amp; Surfing Jawa Tengah di Pantai Wediombo, Gunung Kidul
+      {title}
     </h1>
   </div>
 </section>

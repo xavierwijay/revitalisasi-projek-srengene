@@ -1,9 +1,12 @@
 ---
 import { Image } from "astro:assets";
 import title from "../../public/img/title/PNGREVIEW.png";
-import avatar from "../../public/img/usersvgg.png";
 import { mapsListing } from "../data/business";
-import { testimonials } from "../data/reviews";
+import { reviewSnapshot, testimonials } from "../data/reviews";
+
+const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
+  dateStyle: "long", timeZone: "UTC",
+});
 ---
 
 <section class="section reviews" id="review">
@@ -18,41 +21,33 @@ import { testimonials } from "../data/reviews";
         class="section-art section-art-short"
       />
       <p class="section-subtitle">What our guests say about their experience</p>
+      <p class="review-summary">
+        <strong>{reviewSnapshot.rating.toFixed(1)}</strong>
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        {reviewSnapshot.total} {reviewSnapshot.source}
+      </p>
+      <small>Rating as of <time datetime={reviewSnapshot.date}>{snapshotDate}</time> · {testimonials.length} selected reviews</small>
     </header>
 
     <div class="reviews-slider-wrapper">
       <div class="swiper reviews-swiper">
         <div class="swiper-wrapper">
-          {testimonials.map(({ name, date, quote, alt }) => (
+          {testimonials.map(({ name, initials, rating, quote }, index) => (
             <div class="swiper-slide">
               <div class="review-card">
                 <div class="card-header">
-                  <div class="reviewer-avatar">
-                     <Image src={avatar} quality={90} widths={[50, 100, 150]} sizes="50px" alt={alt} />
-                  </div>
-                  <div class="reviewer-meta">
-                    <h4 class="reviewer-name">{name}</h4>
-                    <span class="review-date">{date}</span>
-                  </div>
+                  <div class="reviewer-avatar" aria-hidden="true">{initials}</div>
+                  <h4 class="reviewer-name">{name}</h4>
                 </div>
 
                 <div class="review-body">
-                  <p>{quote}</p>
+                  <p id={`review-${index}`}>{quote}</p>
+                  <button type="button" hidden aria-expanded="false" aria-controls={`review-${index}`}>Read More</button>
                 </div>
 
                 <div class="card-footer">
-                   <div class="stars">
-                      ★★★★★
-                   </div>
-                   <div class="platform-badge">
-                      <svg class="google-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                      </svg>
-                      <span>Google Review</span>
-                   </div>
+                  <div class="stars" role="img" aria-label={`${rating} out of 5 stars`}>{"★".repeat(rating)}</div>
+                  <div class="platform-badge"><span>{reviewSnapshot.source}</span></div>
                 </div>
               </div>
             </div>
@@ -74,7 +69,7 @@ import { testimonials } from "../data/reviews";
     <!-- Review CTA -->
     <div class="review-cta">
       <a href={mapsListing} target="_blank" rel="noopener noreferrer" class="cta-button">
-        See All Reviews on Google Maps
+        Read All Google Reviews
       </a>
     </div>
   </div>
@@ -160,30 +155,14 @@ import { testimonials } from "../data/reviews";
     border-radius: 50%;
     overflow: hidden;
     background: #f0f0f0;
-  }
-
-  .reviewer-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .reviewer-name,
-  .review-date {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .reviewer-meta {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    place-items: center;
+    font-weight: var(--weight-semibold);
+    color: var(--color-ink);
   }
 
   .reviewer-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex-shrink: 0;
+    overflow-wrap: anywhere;
     font-size: var(--text-lg);
     font-weight: var(--weight-bold);
     color: #333;
@@ -191,21 +170,32 @@ import { testimonials } from "../data/reviews";
     line-height: 1.2;
   }
 
-  .review-date {
-    font-weight: var(--weight-medium);
-    flex-shrink: 0;
-    text-align: right;
-    font-size: 0.85rem;
-    color: #999;
-    margin-top: 2px;
-  }
-
   .review-body {
     flex-grow: 1;
     margin-bottom: 25px;
   }
 
+  .review-body button {
+    min-height: 44px;
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .review-body p.preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+  }
+
   .review-body p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
     font-size: 0.95rem;
     line-height: 1.6;
     color: #555;
@@ -239,12 +229,6 @@ import { testimonials } from "../data/reviews";
     padding: 6px var(--space-3);
     border-radius: var(--radius-lg);
     border: 1px solid #e5e7eb;
-  }
-
-  .platform-badge .google-logo {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
   }
 
   .platform-badge span {
@@ -319,7 +303,7 @@ import { testimonials } from "../data/reviews";
 
   .cta-button {
     display: inline-block;
-    color: #888;
+    color: var(--color-body);
     text-decoration: underline;
     font-weight: var(--weight-medium);
     font-size: 0.95rem;
@@ -339,12 +323,6 @@ import { testimonials } from "../data/reviews";
     .reviewer-avatar {
       border: 2px solid rgba(237, 154, 85, 0.2);
       box-shadow: 0 2px 8px rgba(237, 154, 85, 0.15);
-    }
-    .review-date {
-      font-weight: var(--weight-semibold);
-      background: rgba(237, 154, 85, 0.1);
-      padding: var(--space-1) var(--space-3);
-      border-radius: var(--radius-lg);
     }
   }
   @media (max-width: 1024px) {
@@ -382,16 +360,6 @@ import { testimonials } from "../data/reviews";
       overflow: visible;
     }
   }
-  @media (hover: none) and (pointer: coarse) {
-    .review-date {
-      padding: 2px var(--space-2);
-    }
-  }
-  @media (max-width: 768px) and (orientation: landscape) {
-    .review-date {
-      padding: 3px 10px;
-    }
-  }
 </style>
 
 <script>
@@ -409,6 +377,16 @@ import { testimonials } from "../data/reviews";
       speed: reduced.matches ? 0 : 800,
       spaceBetween: 20,
       grabCursor: true,
+      // Height changes from disclosures must not trigger a delayed loop reposition.
+      resizeObserver: false,
+      watchSlidesProgress: true,
+      on: {
+        progress(swiper) {
+          for (const slide of swiper.slides) {
+            slide.inert = !slide.classList.contains("swiper-slide-visible");
+          }
+        },
+      },
       autoplay: { delay: 5000, disableOnInteraction: false },
       navigation: {
         addIcons: false,
@@ -421,6 +399,11 @@ import { testimonials } from "../data/reviews";
       },
     });
 
+    // Container widths can settle after the window resize event at a breakpoint.
+    new ResizeObserver(([entry]) => {
+      if (Math.abs(entry.contentRect.width - swiper.width) > 1) swiper.update();
+    }).observe(slider);
+
     const updateMotion = () => {
       swiper.params.speed = reduced.matches ? 0 : 800;
       if (reduced.matches) swiper.autoplay.stop();
@@ -432,6 +415,36 @@ import { testimonials } from "../data/reviews";
       else swiper.autoplay.start();
       updateMotion();
     });
+
+    // Clamp only after enhancement. Recheck wrapping after font and viewport changes.
+    for (const body of slider.querySelectorAll<HTMLElement>(".review-body")) {
+      const quote = body.querySelector("p")!;
+      const button = body.querySelector("button")!;
+      const show = (expanded: boolean) => {
+        quote.classList.toggle("preview", !expanded);
+        button.setAttribute("aria-expanded", String(expanded));
+        button.textContent = expanded ? "Read Less" : "Read More";
+        button.hidden = !expanded && quote.scrollHeight <= quote.clientHeight;
+      };
+      const measure = () => {
+        if (button.getAttribute("aria-expanded") === "false") show(false);
+      };
+      new ResizeObserver(measure).observe(quote);
+      document.fonts.ready.then(measure);
+      swiper.on("slideChangeTransitionEnd", () => {
+        if (button.getAttribute("aria-expanded") === "true" && body.closest("[inert]")) {
+          show(false);
+        }
+      });
+      button.addEventListener("focus", () => {
+        swiper.autoplay.stop();
+        updateMotion();
+      });
+      button.addEventListener("click", () => {
+        show(button.getAttribute("aria-expanded") === "false");
+      });
+    }
+
     reduced.addEventListener("change", updateMotion);
     updateMotion();
   }
