@@ -1,0 +1,43 @@
+{
+  "lighthouse": "13.9.1",
+  "runs": [
+    {
+      "formFactor": "mobile",
+      "warm": false,
+      "fcp": 1323,
+      "lcp": 2175,
+      "cls": 0,
+      "tbt": 703,
+      "si": 1773,
+      "element": "main > section#hero > div.hero-content > img.hero-title",
+      "requests": 28,
+      "bytes": {
+        "Document": 13859,
+        "Stylesheet": 11443,
+        "Image": 762576,
+        "Script": 30108,
+        "Font": 40212,
+        "Other": 112796
+      }
+    },
+    {
+      "formFactor": "desktop",
+      "warm": false,
+      "fcp": 700,
+      "lcp": 1777,
+      "cls": 0,
+      "tbt": 93,
+      "si": 1148,
+      "element": "main > section#hero > div.hero-content > h1.hero-seo-h1",
+      "requests": 32,
+      "bytes": {
+        "Document": 13859,
+        "Stylesheet": 11443,
+        "Image": 725693,
+        "Script": 30108,
+        "Font": 40212,
+        "Other": 112796
+      }
+    }
+  ]
+}

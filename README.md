@@ -1,6 +1,6 @@
 # Srengenge Surf Trip
 
-One static page built with Astro 7.5.2. Astro renders the catalog, navigation, contact links and initial booking drafts at build time. Small browser scripts enhance the menu, gallery, booking counters, Swiper carousels and AOS hero.
+One static page built with Astro 7.5.2. Astro renders the catalog, navigation, contact links and initial booking drafts at build time. Small browser scripts enhance the menu, gallery, booking counters and Swiper carousels. Hero motion uses CSS.
 
 ## Local development
 
@@ -35,3 +35,5 @@ done
 The runner serves `dist/` on loopback, isolates browser profiles and intercepts external requests. Set `LIVE_FONTS=1` for Google Fonts. Booking checks inspect URLs without sending messages. The worker suite uses isolated registrations and benign fixtures.
 
 For type checks, run `tsc --noEmit` and `astro-check` from the project root with TypeScript and `@astrojs/check` available externally. Run `npm audit --json` separately. See the [audit](docs/TECHNICAL_AUDIT.md) for actual results and the [plan](docs/IMPLEMENTATION_PLAN.md) for review gates.
+
+See the [performance protocol](docs/performance/README.md) for optional diagnostics, [image inventory](docs/performance/IMAGES.md) for responsive assets and [font provenance](docs/performance/FONTS.md) for local Poppins files.

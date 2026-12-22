@@ -18,16 +18,18 @@ src/
   lib/booking.ts
   styles/
     tokens.css       global.css       carousels.css
-  types/aos.d.ts
+    fonts.css
 public/
   img/               robots.txt       sw.js
-  favicon.ico        favicon.svg
+  favicon.ico        favicon.svg      fonts/
 tests/
   browser.cjs        booking.cjs      navigation.cjs
   interactions.cjs   widths.cjs       worker.cjs
+  performance.cjs    performance-browser.cjs
+  performance-visual.cjs
 ```
 
-## What changed
+## Phase 3 architecture checkpoint
 
 | Concern | Phase 2 at `684a62b` | Phase 3 |
 |---|---|---|
@@ -36,6 +38,14 @@ tests/
 | Identity and search | Contact destinations repeated across cards, sections and the layout. Static JSON-LD embedded in the head. | Common contact destinations in `business.ts`. Published claims isolated in `metadata.ts`. Layout renders escaped JSON-LD. |
 | Styles | Global rules mixed resets, widgets, old markup, vendor overrides and section layout | Tokens, base styles and shared carousel behavior live in three stylesheets. Each section owns scoped styles. |
 | Browser lifecycle | Booking and slider code shared a section. AOS started at page level. | The card binds its own counter. Each section binds only its carousel controls. Hero owns AOS. The page retains worker retirement. |
+
+## Phase 4 asset delivery
+
+- Keep stable source PNGs in `public/img/`. Astro imports image metadata for `Image` and builds WebP variants. The [inventory](performance/IMAGES.md) records origin dimensions, visible slots and generated widths. Update `sizes` if those layout slots change. Fixed-height navigation uses the original aspect ratios to avoid rounding changes across variants.
+- Hero uses `getImage` for the CSS background, preserving its fixed and scrolling modes. The preload and background reference the same output. Hero lettering stays eager with high priority. Offscreen photos and artwork use native lazy loading.
+- [fonts.css](../src/styles/fonts.css) defines the existing Poppins weights with swap and local Latin files. Retain [the license](../public/fonts/OFL.txt). Include new language subsets only after checking the required glyphs.
+- Normal hero motion is CSS-only. The three keyframe effects retain their original durations and delays. Reduced motion skips the hero animations entirely. AOS and its local type declaration were retired in Phase 4.
+- See the [lab protocol](performance/README.md) and [checkpoint log](PHASE_4_PROGRESS.md) for the measurement conditions, trade-offs and regression record.
 
 ## Pricing and booking
 
@@ -50,7 +60,7 @@ tests/
 - `index.astro` composes eight sections and performs temporary, origin-specific worker retirement. Keep [public/sw.js](../public/sw.js) at its historic path. Do not expand cache deletion beyond the three previously shipped names.
 - `Layout.astro` owns document metadata and stylesheet imports. `astro.config.mjs` supplies the current site URL to canonical, Open Graph and sitemap generation.
 - `Header` owns the fixed header and mobile dialog, focus, scroll and resize listeners. Without dialog support or working scripts, a footer anchor exposes the same navigation. Header and Footer map [navigation.ts](../src/data/navigation.ts). Preserve the singular `#review` fragment.
-- `Hero` owns the only AOS elements. Its CSS keeps content visible if initialization fails. The local AOS declaration covers the options currently used. Extend it when adding options or replace it when upstream types are available.
+- `Hero` owns its background, responsive lettering, CTA and CSS animations. It has no browser initialization step.
 - `About`, `Packages` and `Reviews` configure separate Swipers with explicit control elements. Reviews owns pause, resume and motion preference handling. Without initialization the slide wrappers form grids and inactive controls stay hidden.
 - `Gallery` retains its two compositions and toggles only mobile photos. All six mobile items are available without JavaScript. `Contact`, `Footer`, `Reviews` and booking links reuse the shared contact channels while keeping distinct messages and existing URL forms.
 - Keep section scripts as Astro-processed modules. A normal navigation creates a new document. Do not add extra load callbacks around them. Reconsider teardown and rebinding if a client router or dynamic section replacement is introduced later.
@@ -63,7 +73,7 @@ tests/
 | PackageCard | A single processed script visits fixed cards. Each closure attaches two button listeners after finding all required elements. Unavailable and custom cards skip this path. |
 | About, Packages and Reviews | Each module starts its own Swiper on its section root. Explicit navigation and pagination elements prevent cross-section events. Breakpoints reconfigure existing instances. |
 | Reviews | One button toggles motion. A media query change listener stops autoplay and hides the button when reduced motion is requested. |
-| Gallery and Hero | Gallery binds the expansion control once before revealing it. Hero initializes AOS for the document. Base content stays visible if those modules fail. |
+| Gallery and Hero | Gallery binds the expansion control once before revealing it. Hero renders independently of JavaScript. |
 | Page | Worker unregister and named cache cleanup run with `Promise.allSettled`. Storage failures remain isolated from page controls. |
 
 ## CSS conventions

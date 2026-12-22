@@ -9,7 +9,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
 
 <link rel="preload" as="image" href={background.src} />
 <section class="hero" id="hero" style={{ "--hero-photo": `url("${background.src}")` }}>
-  <div class="hero-content" data-aos="fade-up">
+  <div class="hero-content">
     <Image
       src={lettering}
       quality={94}
@@ -17,11 +17,10 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       sizes="(max-width: 768px) min(500px, 100vw - 48px), (min-width: 1024px) and (max-width: 1194px) and (orientation: landscape) 650px, (min-width: 834px) and (max-width: 1023px) and (orientation: portrait) 550px, 600px"
       alt="Srengenge Surf Camp Pantai Wediombo - Pengalaman Selancar Authentic di Yogyakarta"
       class="hero-title"
-      data-aos="zoom-in"
       loading="eager"
       fetchpriority="high"
     />
-    <div class="hero-cta" data-aos="fade-up" data-aos-delay="200">
+    <div class="hero-cta">
       <a
         href="#packages"
         class="btn btn-primary"
@@ -36,12 +35,6 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
 </section>
 
 <style>
-  /* Keep hero copy visible if AOS never starts. */
-  .hero [data-aos]:not(.aos-animate) {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
   .hero {
     min-height: 100vh;
     background:
@@ -327,17 +320,12 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       width: 100%;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-content,
+    .hero-title,
+    .hero-cta {
+      animation: none;
+    }
+  }
 </style>
-
-<script>
-  import AOS from 'aos';
-
-
-  AOS.init({
-    once: true,
-    duration: 700,
-    offset: 40,
-    easing: "ease-out-cubic",
-    delay: 0,
-  });
-</script>
