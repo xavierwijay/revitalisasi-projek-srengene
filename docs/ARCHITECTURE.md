@@ -15,7 +15,7 @@ src/
   data/
     packages.ts      business.ts      navigation.ts
     reviews.ts       metadata.ts
-  lib/booking.ts
+  lib/booking.ts     lib/packageIcons.ts
   styles/
     tokens.css       global.css       carousels.css
     fonts.css
@@ -47,13 +47,55 @@ tests/
 - Normal hero motion is CSS-only. The three keyframe effects retain their original durations and delays. Reduced motion skips the hero animations entirely. AOS and its local type declaration were retired in Phase 4.
 - See the [lab protocol](performance/README.md) and [checkpoint log](PHASE_4_PROGRESS.md) for the measurement conditions, trade-offs and regression record.
 
+## Human-crafted artwork is permanent
+
+Keep the designer’s original PNGs and their visual roles throughout the site. Do not remove, redraw, substitute, regenerate, recolor, crop or distort this work. Only adjust proportional display size, position and surrounding spacing. Keep the existing Astro image pipeline. Authorization to replace a photograph never covers lettering, logos or stickers.
+
+| Source under `public/img/` | Owner and role |
+|---|---|
+| `title/PNGPACKAGES.png`, `title/judulaboutus.png`, `title/PNGGALLERY.png`, `title/PNGREVIEW.png`, `title/PNGCONTACTUS.png` | Packages, About, Gallery, Reviews and Contact each render their own handwritten heading. The Packages h2 contains the original Astro Image with its alt text, widths, sizes and quality preserved. |
+| `aboutus.png`, `Gallery.png`, `packages.png`, `review.png`, `contact.png` | Header renders desktop and dialog navigation through `data/navigation.ts`. |
+| `srngengelogoo.png`, `herotext1.png` | Header and Footer logo, Layout favicon and Hero lettering. |
+| `stiker/stikerburung.png`, `stiker/stikerkelapa.png`, `stiker/stikerbintang2.png`, `stiker/stikerbintang.png`, `stiker/bintanglaut.png` | About owns the first four stickers. Gallery owns the starfish. |
+
+Before editing, record source SHA-256 values outside the checkout. After building, compare hashes and verify image decoding, visibility and proportions on desktop and with the mobile menu open. The Packages source at `92a6743` has SHA-256 `fa65ecf1ed3bd843d8e2e29823b488892e8dceda3d557d2c08c96ba8c22c6572`.
+
 ## Pricing and booking
 
-1. Edit the ordered records in [packages.ts](../src/data/packages.ts). The discriminated union checks each record with `satisfies`. IDs remain stable through reordering. Keep the copy, icon and feature order together.
-2. [Packages.astro](../src/components/Packages.astro) renders each record inside a slide. [PackageCard.astro](../src/components/PackageCard.astro) handles three cases. Fixed packages have integer unit prices, exact one-passenger totals and initial WhatsApp links. The custom record requires a description and inquiry and forbids a price. Unavailable packages display the price and disabled controls without a booking link.
-3. Only fixed cards receive `data-booking`. Astro includes the processed script once per document. Each card has its own count, link, total and listeners. Counters start disabled until wired. Decrements stop at one. No feature array or client-side price table is shipped as script data.
-4. [booking.ts](../src/lib/booking.ts) formats compact unit labels separately from calculated totals. Both rendering paths use `formatIDR` and `bookingURL` with the same price and count. ID 5 at three passengers yields **Rp 2.850.000** in both places. The custom inquiry uses its own encoded text.
-5. Preserve the independent expected values in [booking.cjs](../tests/booking.cjs). When approved prices or copy change, review the fixtures separately so the test can detect accidental catalog changes.
+1. Edit the ordered records in [packages.ts](../src/data/packages.ts). Keep IDs stable, fixed prices in whole IDR and inclusion order intact. The discriminated union checks required fields. Keep the canonical name, including any duration suffix, for booking drafts. The visible title omits an exact trailing duration because the header labels it separately.
+2. [Packages.astro](../src/components/Packages.astro) filters by status without sorting. Available Trips currently contains four fixed trips followed by Intensive Trip. Currently Unavailable counts and renders the remaining five in a collapsed native disclosure. Its grid works without scripts and never initializes Swiper.
+3. [PackageCard.astro](../src/components/PackageCard.astro) renders the full inclusion list. [packageIcons.ts](../src/lib/packageIcons.ts) maps each catalog icon key to a unique ID and a 24-unit SVG path. Add a mapping for every new key. The section defines each path once and the cards reference it locally with decorative, hidden-from-assistive-technology SVGs.
+4. Only fixed cards receive `data-booking`. [booking.ts](../src/lib/booking.ts) formats exact unit labels and retains the existing spaced totals and encoded WhatsApp text. ID 5 at three participants yields **Rp 2.850.000**. Each card owns its quantity and polite total announcement. Counters start hidden and disabled until wired. Decrements stop at one. Without scripts the initial one-person links and the custom consultation link still work.
+5. The custom record requires its description and inquiry and forbids a price. Its teal card has no counter. Unavailable cards show neutral pricing and status with no overlay, booking action, counter or total. Preserve the independently approved fixtures in [booking.cjs](../tests/booking.cjs) and review metadata offers separately when the catalog changes.
+
+### Carousel layout and interaction
+
+The available trips start in a static grid with navigation hidden. Swiper enhances only this group. Show one card below 768 px, two from 768 px and three from 1120 px. Keep CSS grid columns and gaps aligned with the Swiper breakpoints. The 1200 px outer cap includes desktop gutters. Mobile uses 16 px gutters. The unavailable grid follows the same columns, with natural card heights.
+
+Previous and next follow the card on mobile and precede the row at wider sizes, including in Tab order. Arrow keys work within the controls. Swiper handles touch and boundary disabling. A single status reports the visible range. Progress represents the last visible trip divided by the available count. Offscreen slides are inert and size-contained so their contents cannot stretch the row or take focus. Flex layout aligns visible footers and responds directly to fonts, larger text and changing totals. Avoid fixed heights or measuring cards on every interaction. Keep reduced-motion handling local to this carousel.
+
+### Developer Revision 01 measurements
+
+Local production builds at `92a6743` and after the redesign, using headless Chrome at 1×, reduced motion, loaded Poppins and touch emulation through 768 px. Each row measures the first Surfin Pacitan card in CSS pixels. Title to booking measures top edge to top edge. Artwork and introduction gaps run from the respective bottom edges to the card top, including the group heading or controls where stacked. Values are rounded after calculation.
+
+| Viewport | Cards | Width (% of viewport) | Height | Reduction | Title to booking | Artwork gap | Intro gap |
+|---|---:|---|---:|---:|---:|---:|---:|
+| 390 × 844 | 1 | 283 (72.6%) → 358 (91.8%) | 857.2 → 479.9 | 44.0% | 745 → 373 | 143 → 95 | 87 → 45 |
+| 768 × 1024 | 2 | 332 (43.2%) → 354 (46.1%) | 764.4 → 469.2 | 38.6% | 654 → 354 | 123 → 95 | 95 → 68 |
+| 1366 × 768 | 3 | 343 (25.1%) → 368 (26.9%) | 771.7 → 489.5 | 36.6% | 657 → 375 | 132 → 51 | 100 → 24 |
+| 1440 × 900 | 3 | 343 (23.8%) → 368 (25.6%) | 771.7 → 489.5 | 36.6% | 657 → 375 | 132 → 51 | 100 → 24 |
+
+The old 85% slide width compounded the container gutters and slide padding. The centered active scale, 180 px minimum header, duplicate duration, stacked totals and stretch across ten slides made the cards tall. The first card previously exceeded the space below the header at 390 × 844 and 1366 × 768. Both now fit with the title, full list, price and action together. The 24–32 px spacing target applies most directly to the wide layout. Narrow layouts stack the introduction and group title, plus a separate control row on tablets.
+
+At 390 px, Mystery Trip measured 502 px tall, Intensive Trip 445 px and unavailable Surfin Pacitan 348 px. The gap from the final inclusion to the footer rule fell from 123 to 16 px on the first trip and from 245 to 16 px on Intensive Trip. At 1366 px those gaps were 36 and 68 px after alignment. The first navigation button moved from the card sides to a row 12 px below on mobile or 12–24 px above at wider sizes.
+
+A separate 390 px interaction trace with normal motion recorded no layout-shift entries without recent input during PAX changes, next/previous clicks and disclosure toggles. Programmatic slide changes and expansion during screenshot capture do shift the controls and following sections as content height changes. These are expected reflows.
+
+The page still ships one external CSS file (65,704 → 64,699 bytes) and now four external JS chunks instead of five (93,457 → 88,088 bytes). HTML including inline styles, scripts and SVG definitions grew from 82,530 to 86,016 bytes. Combined HTML, CSS and JS fell by 2,888 bytes raw or 498 bytes with local per-file gzip. No new asset was introduced. By the first package screenshot, Chrome had fetched the existing lazy Contact heading earlier at 390, 1366 and 1440 px. The local server sent uncompressed files. First-party resource timing showed 34 → 34 entries (+15,392 bytes) at 390 px, 36 → 35 (−3,188 bytes) at 768 px and 40 → 40 (+35,838 bytes) at both desktop sizes.
+
+In early resize checks, the shared reduced-motion rule still let progress show the previous width for a frame. Disabling transitions within Packages and keeping Swiper’s resize observer allowed the slider to follow the settled container. The width test waits for actual grid and Swiper widths before checking all positions. A fixed delay could sample intermediate widths. A concurrent diagnostic also hit the browser navigation timeout under local load. Run the browser suites serially.
+
+At 200% root text size on 320, 390, 768 and 1366 px viewports, the content reflowed without measured horizontal clipping. Short screens and larger text can require vertical scrolling. The device checks used Chrome emulation and locally served output with third parties intercepted. Physical devices, Safari, Firefox, screen readers and the deployed site remain unverified. These local measurements do not establish field performance or booking conversion.
 
 ## Component boundaries
 
@@ -93,7 +135,7 @@ Use PascalCase for Astro files, lower-case data and utility filenames, camelCase
 
 Keep structure-specific CSS inside the owning component. Use a bounded `:global()` when crossing a style boundary, for example Swiper's generated arrow SVG. Three important declarations shorten motion against vendor and component styles. One hides uninitialized navigation controls. There are no component-level important declarations.
 
-Media queries use literal widths because ordinary CSS custom properties cannot supply query conditions. Keep Swiper and CSS rules aligned when changing a threshold. Swipers switch at 640 and 1024 px, with a fourth About slide at 1280 px. Gallery switches to desktop at 768 px. The dialog remains available through 768 px. Contact stacks through 900 px. Keep hero orientation rules and artwork offsets local.
+Media queries use literal widths because ordinary CSS custom properties cannot supply query conditions. Keep Swiper and CSS rules aligned when changing a threshold. About and Reviews switch at 640 and 1024 px, with a fourth About slide at 1280 px. Packages switches at 768 and 1120 px. Gallery switches to desktop at 768 px. The dialog remains available through 768 px. Contact stacks through 900 px. Keep hero orientation rules and artwork offsets local.
 
 ## Owner decisions
 

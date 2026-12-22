@@ -1,23 +1,39 @@
 const assert = require('node:assert/strict');
 const check = require('./browser.cjs');
 
-const widths = [320, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
+const sizes = [
+  [320, 568], [375, 667], [390, 844], [414, 896], [767, 960], [768, 1024], [769, 960],
+  [844, 390], [1023, 768], [1024, 768], [1119, 768], [1120, 768], [1280, 620],
+  [1366, 768], [1440, 900], [1920, 1080],
+];
 
 check(async ({ context }) => {
   const ctx = await context({ reducedMotion: 'reduce', hasTouch: true });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(30000);
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: width < 768 ? 844 : 960 });
-    await page.waitForFunction(() => document.querySelectorAll('.swiper-initialized').length === 3);
-    await page.waitForTimeout(350);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    // Wait for all independent resize handlers, including Swiper's deferred observer.
+    await page.waitForFunction(() => {
+      const roots = [...document.querySelectorAll('.swiper-initialized')];
+      const slider = document.querySelector('.packages-swiper');
+      const gutters = innerWidth < 768 ? 32 : innerWidth === 768 ? 40 : 48;
+      return roots.length === 3 && slider.clientWidth === Math.min(innerWidth, 1200) - gutters &&
+        slider.swiper.params.slidesPerView === (innerWidth >= 1120 ? 3 : innerWidth >= 768 ? 2 : 1) &&
+        roots.every(root => {
+          const style = getComputedStyle(root);
+          const width = root.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return Math.abs(root.swiper.width - width) <= 1;
+        });
+    });
     const report = await page.evaluate(async () => {
       const q = selector => document.querySelector(selector);
       const all = selector => Array.from(document.querySelectorAll(selector));
       const slider = q('.packages-swiper');
-      const next = q('#packages .swiper-button-next');
-      const prev = q('#packages .swiper-button-prev');
+      const next = q('#packages .next-btn');
+      const prev = q('#packages .prev-btn');
       const settle = async () => {
         const wrapper = slider.querySelector('.swiper-wrapper');
         await Promise.allSettled(wrapper.getAnimations().map(animation => animation.finished));
@@ -31,9 +47,24 @@ check(async ({ context }) => {
       }
       for (let step = 0; step < 10; step++) {
         await settle();
-        for (const card of all('.pkg-card')) {
+        const visible = all('.packages-swiper .swiper-slide:not([inert]) .pkg-card');
+        const count = innerWidth >= 1120 ? 3 : innerWidth >= 768 ? 2 : 1;
+        const first = step + 1;
+        const last = step + count;
+        const range = count === 1 ? first : first + '–' + last;
+        const area = slider.getBoundingClientRect();
+        const nav = q('.trip-controls').getBoundingClientRect();
+        const fill = q('.track span').getBoundingClientRect().width / q('.track').getBoundingClientRect().width;
+        if (visible.length !== count || prev.disabled !== (step === 0) || next.disabled !== (last === 5) ||
+            q('.trip-position').textContent !== range + ' of 5' || Math.abs(fill - last / 5) > 0.01 ||
+            (count === 1 ? nav.top < area.bottom : nav.bottom > area.top)) mismatches.push('navigation ' + step);
+        for (const card of visible) {
           const rect = card.getBoundingClientRect();
           if (rect.width && rect.left >= -1 && rect.right <= innerWidth + 1) seen.add(card.dataset.id);
+          if (Math.abs(area.height - rect.height) > 1 || card.scrollHeight > card.clientHeight + 1 ||
+              (innerWidth <= 414 && (rect.width < innerWidth * 0.88 || rect.width > innerWidth * 0.94))) {
+            mismatches.push('card ' + card.dataset.id);
+          }
         }
         if (next.disabled) break;
         next.click();
@@ -44,8 +75,15 @@ check(async ({ context }) => {
         await settle();
       }
       await settle();
-      const clips = all('.pkg-footer,.pkg-price-box,.review-card,.card-footer,.pax-total,.pax-total-box,.pkg-title')
+      const disclosure = q('#packages details');
+      disclosure.open = true;
+      for (const card of all('#packages details .pkg-card')) {
+        const rect = card.getBoundingClientRect();
+        if (rect.width && rect.left >= -1 && rect.right <= innerWidth + 1) seen.add(card.dataset.id);
+      }
+      const clips = all('.pkg-features li,.pax-controls,.pkg-footer,.pkg-price-box,.review-card,.card-footer,.pax-total,.pax-total-box,.pkg-title')
         .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className);
+      disclosure.open = false;
       return {
         width: document.documentElement.scrollWidth,
         cards: Array.from(seen), ended, returned: slider.swiper.isBeginning, mismatches, clips,

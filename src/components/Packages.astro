@@ -3,167 +3,372 @@ import { Image } from "astro:assets";
 import title from "../../public/img/title/PNGPACKAGES.png";
 import PackageCard from "./PackageCard.astro";
 import { packages } from "../data/packages";
+import { packageIcons } from "../lib/packageIcons";
+
+const available = packages.filter(trip => trip.status !== "unavailable");
+const unavailable = packages.filter(trip => trip.status === "unavailable");
 ---
 
-<section
-  class="section packages-section"
-  id="packages"
-  role="region"
-  aria-labelledby="packages-title"
->
+<section class="section packages-section" id="packages" aria-labelledby="packages-title">
+  <svg width="0" height="0" aria-hidden="true" class="icon-definitions">
+    <defs>
+      {Object.values(packageIcons).map(([id, path]) => <path id={`trip-icon-${id}`} d={path} />)}
+    </defs>
+  </svg>
   <div class="container">
-    <header class="section-header">
-      <Image
-        id="packages-title"
-        class="section-art"
-        src={title}
-        quality={94}
-        widths={[176, 352, 704, 1056]}
-        sizes="(max-width: 768px) 176px, 352px"
-        alt="Packages"
-      />
-      <p class="section-subtitle">
-        Choose your perfect surfing adventure package
-      </p>
-    </header>
-
-    <div class="packages-swiper-container">
-      <div class="swiper packages-swiper">
+    <div class="trips">
+      <header class="section-header">
+        <h2 id="packages-title">
+          <Image
+            class="section-art"
+            src={title}
+            quality={94}
+            widths={[176, 352, 704, 1056]}
+            sizes="(max-width: 768px) 176px, 352px"
+            alt="Packages"
+          />
+        </h2>
+        <p class="section-subtitle">Choose your perfect surfing adventure package</p>
+      </header>
+      <h3 id="available-title">Available Trips</h3>
+      <div class="swiper packages-swiper" id="available-trips" role="group" aria-labelledby="available-title">
         <div class="swiper-wrapper">
-          {packages.map(trip => (
+          {available.map(trip => (
             <div class="swiper-slide">
               <PackageCard trip={trip} />
             </div>
           ))}
         </div>
-        <!-- Swiper Nav -->
-        <button
-          class="swiper-button-prev swiper-nav-button"
-          aria-label="Previous package"></button>
-        <button
-          class="swiper-button-next swiper-nav-button"
-          aria-label="Next package"></button>
       </div>
-      <div class="swiper-pagination-container">
-        <div class="swiper-pagination packages-pagination"></div>
+      <div class="trip-controls" hidden>
+        <button type="button" class="prev-btn" aria-label="Previous package" aria-controls="available-trips">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+        </button>
+        <span class="trip-position" role="status"></span>
+        <span class="track" aria-hidden="true"><span></span></span>
+        <button type="button" class="next-btn" aria-label="Next package" aria-controls="available-trips">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+        </button>
       </div>
     </div>
+
+    <details>
+      <summary>
+        <h3>Currently Unavailable ({unavailable.length})</h3>
+      </summary>
+      <div class="unavailable-grid">
+        {unavailable.map(trip => <PackageCard trip={trip} />)}
+      </div>
+    </details>
   </div>
 </section>
 
 <style>
-  .packages-swiper .swiper-nav-button {
-    border: 0;
-    border-radius: 50%;
-    background: rgba(237, 154, 85, 0.9);
-    box-shadow: var(--shadow-lg);
-    transition:
-      background-color 0.2s ease,
-      box-shadow 0.2s ease;
+  .icon-definitions {
+    position: absolute;
   }
 
-  .packages-swiper .swiper-nav-button:hover {
-    background: var(--color-brand);
-    box-shadow: var(--shadow-xl);
-  }
-
-  .packages-swiper .swiper-nav-button :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
-
-  .packages-pagination {
-    margin-top: var(--space-5);
-  }
-
-  /* Base Layout */
   .packages-section {
-    background: transparent;
-    padding: var(--space-15) 0 var(--space-20);
-    overflow: hidden; /* Prevent horizontal scroll on body */
+    padding-block: var(--space-8) var(--space-10);
   }
 
-  .packages-swiper-container {
-    margin-top: var(--space-5);
-    position: relative;
-    display: flex;
-    justify-content: center;
-    padding: var(--space-10) 0; /* Padding top/bottom for shadows */
+  .container {
+    --gap: var(--space-5);
+    --columns: 1;
+    padding-inline: var(--space-4);
     overflow: visible;
   }
 
-  /* Swiper visible overflow to show shadows/peeking slides */
+  .section-header {
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .section-subtitle {
+    color: var(--color-body);
+    margin: var(--space-1) auto 0;
+    font-size: var(--text-body);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .trips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+
   .packages-swiper {
-    --swiper-navigation-sides-offset: -14px;
-    --swiper-navigation-color: var(--color-surface);
-    margin: 0;
-    max-width: var(--page-width);
     width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+
+  .packages-swiper .swiper-wrapper {
+    align-items: stretch;
+    height: auto;
+  }
+
+  .packages-swiper .swiper-slide {
+    padding: 0;
+    display: flex;
+    height: auto;
     overflow: visible;
   }
 
-  /* Swiper wrapper adjustment for equal height */
-  .swiper-wrapper {
-    align-items: stretch;
+  /* Swiper sets widths. Only visible slides contribute to the flex row's height.
+     Reflow from fonts, zoom or a wrapping total requires no JS measurement. */
+  .packages-swiper .swiper-slide[inert] {
+    contain: size;
   }
 
-  /* Swiper Slide Height Fix */
-  .swiper-slide {
-    height: auto;
+  .packages-swiper:not(.swiper-initialized) .swiper-wrapper,
+  .unavailable-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: var(--gap);
+  }
+
+  .trip-controls:not([hidden]) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 4.4em) minmax(24px, 1fr) 44px;
+    font-size: var(--text-sm);
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .trip-position {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    background: #e9e2d8;
+    height: 4px;
+    border-radius: var(--radius-pill);
+  }
+
+  .track span {
+    display: block;
+    height: 100%;
+    background: #ab500e;
+    border-radius: inherit;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--color-body);
+    display: grid;
+    place-items: center;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  button:enabled:hover {
+    background: var(--color-brand);
+  }
+
+  button:disabled {
+    color: #89847f;
+    border-color: #d9d5ce;
+    cursor: default;
+  }
+
+  button svg {
+    width: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  details {
+    margin-top: var(--space-5);
+    border-block: 1px solid #dbd6ce;
+  }
+
+  summary {
     display: flex;
-    justify-content: center;
-    padding: 10px;
-    transition: transform 0.3s ease;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-1);
+    cursor: pointer;
+    list-style: none;
+    overflow-wrap: anywhere;
   }
 
-  /* Mobile: Force slide width for centering + peek */
-  @media (max-width: 639px) {
-    .swiper-slide {
-      width: 85%; /* Shows ~7.5% of neighbors */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  summary::after {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-3px) rotate(45deg);
+    margin-right: var(--space-1);
+  }
+
+  details[open] summary::after {
+    transform: translateY(3px) rotate(225deg);
+  }
+
+  .unavailable-grid {
+    align-items: start;
+    padding-bottom: var(--space-5);
+  }
+
+  /* The global reduced-motion duration would still transition width and transform
+     for a frame. Keep the range, progress and slide position in sync. */
+  @media (prefers-reduced-motion: reduce) {
+    .packages-section, .packages-section :global(*) {
+      transition-property: none;
     }
   }
 
-  /* Active State for Mobile only (Scaled up) */
-  @media (max-width: 767px) {
-    .swiper-slide-active :global(.pkg-card) {
-      transform: scale(1.02);
+  @media (min-width: 768px) {
+    .container {
+      --columns: 2;
+      padding-inline: var(--page-gutter);
+    }
+
+    .trips {
+      grid-template-columns: 1fr minmax(260px, 28%);
+    }
+
+    .section-header {
+      grid-column: 1 / -1;
+    }
+
+    .packages-swiper {
+      grid-row: 3;
     }
   }
 
-  @media (max-width: 768px) {
+  @media (min-width: 1120px) {
+    .container {
+      --columns: 3;
+      --gap: var(--space-6);
+    }
+
     .packages-section {
-      overflow: visible;
+      padding-top: var(--space-4);
+    }
+
+    .trips {
+      grid-template-columns: 1fr 40% 1fr;
+      row-gap: var(--space-6);
+      align-items: end;
+    }
+
+    .section-header {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .trip-controls {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    #available-title {
+      grid-column: 1;
+      grid-row: 1;
+      font-size: var(--text-xl);
+      padding-bottom: var(--space-2);
+    }
+
+    .packages-swiper {
+      grid-row: 2;
     }
   }
 </style>
 
 <script>
   import Swiper from "swiper";
-  import "swiper/css/a11y";
-  import { A11y, Navigation, Pagination } from "swiper/modules";
+  import { Navigation } from "swiper/modules";
 
-  const slider = document.querySelector<HTMLElement>(".packages-swiper");
-  if (slider) {
-    new Swiper(slider, {
-      modules: [Navigation, Pagination, A11y],
-      a11y: { nextSlideMessage: "Next package", prevSlideMessage: "Previous package" },
-      grabCursor: true,
-      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
-      slidesPerView: "auto",
-      centeredSlides: true,
+  const trips = document.querySelector<HTMLElement>("#packages .trips");
+  if (trips) {
+    const slider = trips.querySelector<HTMLElement>(".packages-swiper")!;
+    const controls = trips.querySelector<HTMLElement>(".trip-controls")!;
+    const prev = controls.querySelector<HTMLButtonElement>(".prev-btn")!;
+    const next = controls.querySelector<HTMLButtonElement>(".next-btn")!;
+    const position = controls.querySelector<HTMLElement>(".trip-position")!;
+    const progress = controls.querySelector<HTMLElement>(".track span")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const sync = (swiper: Swiper) => {
+      const { activeIndex, slides, params } = swiper;
+      const first = activeIndex + 1;
+      const last = Math.min(activeIndex + Number(params.slidesPerView), slides.length);
+      const range = first === last ? first : `${first}–${last}`;
+      const label = `${range} of ${slides.length}`;
+      if (position.textContent !== label) position.textContent = label;
+      progress.style.width = `${100 * last / slides.length}%`;
+      slides.forEach((slide, index) => {
+        slide.inert = index < activeIndex || index >= last;
+      });
+    };
+
+    const swiper = new Swiper(slider, {
+      modules: [Navigation],
+      navigation: { nextEl: next, prevEl: prev, addIcons: false },
+      speed: reduced.matches ? 0 : 280,
+      slidesPerView: 1,
       spaceBetween: 20,
-      pagination: {
-        el: document.querySelector<HTMLElement>("#packages .packages-pagination"),
-        type: "progressbar",
-      },
-      navigation: {
-        nextEl: slider.querySelector<HTMLElement>(".swiper-button-next"),
-        prevEl: slider.querySelector<HTMLElement>(".swiper-button-prev"),
-      },
       breakpoints: {
-        640: { slidesPerView: 2, spaceBetween: 24, centeredSlides: false },
-        1024: { slidesPerView: 3, spaceBetween: 32, centeredSlides: false },
+        768: { slidesPerView: 2 },
+        1120: { slidesPerView: 3, spaceBetween: 24 },
       },
+      on: { init: sync, slideChange: sync, resize: sync, update: sync },
+    });
+
+    // Keep keyboard traversal in the same order as the visual layout.
+    const wide = matchMedia("(min-width: 768px)");
+    function placeControls() {
+      if (wide.matches) slider.before(controls);
+      else slider.after(controls);
+    }
+    placeControls();
+    wide.addEventListener("change", placeControls);
+    controls.hidden = false;
+    reduced.addEventListener("change", () => {
+      swiper.params.speed = swiper.originalParams.speed = reduced.matches ? 0 : 280;
+    });
+
+    // Navigation disables the button at an edge. Keep focus inside the controls.
+    controls.addEventListener("click", event => {
+      if (next.disabled && next.contains(event.target as Node)) prev.focus({ preventScroll: true });
+      if (prev.disabled && prev.contains(event.target as Node)) next.focus({ preventScroll: true });
+    });
+    controls.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") prev.click();
+      else if (event.key === "ArrowRight") next.click();
+      else return;
+      event.preventDefault();
     });
   }
 </script>

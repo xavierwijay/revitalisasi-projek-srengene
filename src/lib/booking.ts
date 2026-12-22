@@ -11,7 +11,7 @@ export function bookingURL(name: string, count: number, unitPrice: number) {
   return `${whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
-// Preserve the compact advertised rate. Calculated totals always use formatIDR.
+// Unit labels omit the space used in totals and WhatsApp drafts.
 export function formatUnitPrice(amount: number) {
-  return amount >= 1_000_000 ? `${amount / 1_000_000}jt` : `${amount / 1_000}K`;
+  return `Rp${rupiah.format(amount)}`;
 }

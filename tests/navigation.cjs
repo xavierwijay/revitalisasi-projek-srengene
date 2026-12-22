@@ -74,6 +74,11 @@ check(async ({ context }) => {
     assert.equal(await tab.locator('.gallery-grid a:visible').count(), 15);
     assert.equal(await tab.locator('#gallery-toggle:visible').count(), 0);
     assert.equal(await tab.locator('.swiper button.swiper-nav-button:visible').count(), 0);
+    assert.equal(await tab.locator('#packages .trip-controls:visible, #packages button:visible').count(), 0);
+    assert.equal(await tab.locator('#packages a:visible').count(), 5);
+    assert.equal(await tab.locator('#packages details[open]').count(), 0);
+    await tab.locator('#packages summary').click();
+    assert.equal(await tab.locator('.unavailable-card:visible').count(), 5);
     for (const width of [320, 768, 1440]) {
       await tab.setViewportSize({ width, height: 900 });
       const boxes = await tab.locator('.pkg-card').evaluateAll(cards => cards.map(el => {

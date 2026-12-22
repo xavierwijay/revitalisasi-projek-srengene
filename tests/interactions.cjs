@@ -21,7 +21,7 @@ async function swipe(page, selector) {
 check(async ({ context }) => {
   const ctx = await context({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  page.setDefaultTimeout(25000);
+  page.setDefaultTimeout(30000);
   await page.goto('/');
   const indices = () => page.evaluate(() => Array.from(document.querySelectorAll('.swiper'), e => e.swiper.realIndex));
   const gallery = page.locator('#gallery-toggle');
@@ -49,7 +49,7 @@ check(async ({ context }) => {
   }
   await page.setViewportSize({ width: 768, height: 960 });
   await page.reload();
-  const next = page.locator('.packages-swiper .swiper-button-next');
+  const next = page.locator('#packages .next-btn');
   await page.locator('#about .next-btn').press('Enter');
   assert.deepEqual(await indices(), [1, 0, 0]);
   await page.locator('#review .next-btn').press('Space');
@@ -58,23 +58,36 @@ check(async ({ context }) => {
   assert.deepEqual(await indices(), [1, 1, 1]);
   await next.click();
   assert.deepEqual(await indices(), [1, 2, 1]);
-  for (let i = 0; i < 6; i++) await next.tap();
-  assert.deepEqual(await indices(), [1, 8, 1]);
-  const last = await page.locator('[data-id="1"]').boundingBox();
+  await next.tap();
+  assert.deepEqual(await indices(), [1, 3, 1]);
+  assert.equal(await next.isDisabled(), true);
+  const last = await page.locator('[data-id="4"]').boundingBox();
   assert.ok(last.x >= 0 && last.x + last.width <= 769);
+  await page.locator('#packages summary').press('Space');
+  const finalGridCard = await page.locator('[data-id="1"]').boundingBox();
+  assert.ok(finalGridCard.x >= 0 && finalGridCard.x + finalGridCard.width <= 769);
   console.log('OK keyboard, mouse and touch controls, final package at 768');
   await page.reload();
-  await page.locator('[data-id="5"] .increase').focus();
-  for (const id of ['5', '8', '9', '10', '4']) {
-    if (id !== '5') await page.keyboard.press('Tab');
-    if (id !== '4') await page.keyboard.press('Tab');
-    await page.waitForTimeout(250);
-    const focused = page.locator(':focus');
-    assert.equal(await focused.evaluate(e => e.closest('.pkg-card')?.dataset.id), id);
-    const box = await focused.boundingBox();
-    assert.ok(box.x >= 0 && box.x + box.width <= 769, 'Focused booking must be on screen');
+  for (const [i, pair] of [['5', '8'], ['8', '9'], ['9', '10'], ['10', '4']].entries()) {
+    if (i === 0) await next.focus();
+    else await next.press('ArrowRight');
+    for (const id of pair) {
+      if (id !== '4') {
+        await page.keyboard.press('Tab');
+        assert.ok(await page.locator('[data-id="' + id + '"] .increase:focus').count());
+      }
+      await page.keyboard.press('Tab');
+      const focused = page.locator('a:focus');
+      assert.equal(await focused.evaluate(e => e.closest('.pkg-card')?.dataset.id), id);
+      const box = await focused.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= 769, 'Focused booking must be on screen');
+    }
+    await page.keyboard.press('Tab');
+    assert.ok(await page.locator('#packages summary:focus').count(), 'Skip offscreen cards');
   }
-  console.log('OK Tab through all available inquiries');
+  await page.locator('#packages .prev-btn').press('ArrowLeft');
+  assert.deepEqual(await indices(), [0, 2, 0]);
+  console.log('OK Tab through all available inquiries and skip hidden slides');
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.locator('.gallery-grid a').first().click();
   await page.locator('#photo-viewer').waitFor({ state: 'visible' });

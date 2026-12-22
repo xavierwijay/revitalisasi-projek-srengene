@@ -12,6 +12,7 @@ check(async ({ context }) => {
   for (const javaScriptEnabled of [true, false]) {
     const ctx = await context({ javaScriptEnabled, viewport: { width: 320, height: 844 } });
     const page = await ctx.newPage();
+    page.setDefaultTimeout(30000);
     await page.goto('/');
     const cards = page.locator('.pkg-card');
     assert.deepEqual(await cards.evaluateAll(els => els.map(el => el.dataset.id)),
@@ -23,20 +24,26 @@ check(async ({ context }) => {
       el.querySelectorAll('.pkg-features li').length,
       el.querySelector('a.book-btn') ? 'fixed' : el.querySelector('a.intensive-btn') ? 'custom' : 'unavailable',
     ])), [
-      ['surfin pacitan 2D1N', '950K', '/ 2D1N', 6, 'fixed'],
-      ['mengarungi laut lepas 3D2N', '2.7jt', '/ 3D2N', 6, 'fixed'],
-      ['Mystery Trip 3D2N', '2.7jt', '/ 3D2N', 6, 'fixed'],
-      ['Yoga and Surf 3D2N', '2.6jt', '/ 3D2N', 6, 'fixed'],
-      ['INTENSIVE TRIP', 'Custom', 'Flexible', 5, 'custom'],
-      ['surfin pacitan 3D2N', '2.4jt', '/ 3D2N', 6, 'unavailable'],
-      ['mengarungi laut lepas 2D1N', '1.8jt', '/ 2D1N', 6, 'unavailable'],
-      ['Surf Only', '250K', '/ Session', 5, 'unavailable'],
-      ['One Day Surf', '550K', '/ 1 Day', 5, 'unavailable'],
-      ['Wediombo Surf & Camp', '750K', '/ 2D1N', 6, 'unavailable'],
+      ['Surfin Pacitan', 'Rp950.000', '2D1N', 6, 'fixed'],
+      ['Mengarungi Laut Lepas', 'Rp2.700.000', '3D2N', 6, 'fixed'],
+      ['Mystery Trip', 'Rp2.700.000', '3D2N', 6, 'fixed'],
+      ['Yoga and Surf', 'Rp2.600.000', '3D2N', 6, 'fixed'],
+      ['Intensive Trip', 'Custom pricing', 'Flexible', 5, 'custom'],
+      ['Surfin Pacitan', 'Rp2.400.000', '3D2N', 6, 'unavailable'],
+      ['Mengarungi Laut Lepas', 'Rp1.800.000', '2D1N', 6, 'unavailable'],
+      ['Surf Only', 'Rp250.000', 'Session', 5, 'unavailable'],
+      ['One Day Surf', 'Rp550.000', '1 Day', 5, 'unavailable'],
+      ['Wediombo Surf & Camp', 'Rp750.000', '2D1N', 6, 'unavailable'],
     ]);
-    assert.deepEqual(await page.locator('.unavailable-card .pax-total').allTextContents(),
-      ['Rp 2.400.000', 'Rp 1.800.000', 'Rp 250.000', 'Rp 550.000', 'Rp 750.000']);
-    assert.equal(await page.locator('.intensive-package .pax-controls').count(), 0);
+    assert.equal(await page.locator('.packages-swiper .swiper-slide').count(), 5);
+    assert.equal(await page.locator('#packages details[open]').count(), 0);
+    assert.equal(await page.locator('#packages summary').innerText(), 'Currently Unavailable (5)');
+    await page.locator('#packages summary').press('Enter');
+    assert.equal(await page.locator('#packages details .unavailable-card:visible').count(), 5);
+    assert.equal(await page.locator('.intensive-package .pax-controls, .intensive-package .pax-total').count(), 0);
+    assert.equal(await page.locator('.intensive-package p').textContent(), 'Tailored specifically for you and your group needs.');
+    assert.equal(await page.locator('.pkg-features li').evaluateAll(rows => rows.every(row =>
+      row.querySelector('svg[aria-hidden="true"] use')?.getBBox().width > 0)), true);
     const features = id => page.locator('[data-id="' + id + '"] .pkg-features .text').allTextContents();
     const template = await features(8);
     for (const [id, activity] of [
@@ -46,9 +53,15 @@ check(async ({ context }) => {
       assert.deepEqual(await features(id), template.with(1, activity));
     }
     assert.equal(await page.locator('.unavailable-card').evaluateAll(cards =>
-      cards.every(card => getComputedStyle(card).filter === 'grayscale(1)')), true);
+      cards.every(card => getComputedStyle(card).opacity === '1' &&
+        getComputedStyle(card).filter === 'none' && card.querySelector('.status').textContent === 'Unavailable')), true);
     for (const [id, name, price] of bookable) {
       const card = page.locator('.pkg-card[data-id="' + id + '"]');
+      if (javaScriptEnabled) {
+        await page.locator('.packages-swiper').evaluate((slider, index) => slider.swiper.slideTo(index, 0),
+          bookable.findIndex(([key]) => id === key));
+        assert.equal(await card.evaluate(el => !el.closest('[inert]')), true);
+      }
       const result = await card.evaluate((el, enabled) => {
         const get = s => el.querySelector(s);
         const samples = [];
@@ -78,16 +91,21 @@ check(async ({ context }) => {
         assert.equal(url.searchParams.get('text'), 'Hi, I want to book ' + name + ' for ' + n + ' pax. Total: ' + exact);
       });
       assert.equal(await card.locator('.increase').isDisabled(), !javaScriptEnabled);
+      assert.equal(await card.locator('.increase').isVisible(), javaScriptEnabled);
+      assert.equal(await card.locator('.decrease').isDisabled(), true);
     }
-    assert.equal(await page.locator('.unavailable-card button:disabled').count(), 15);
-    assert.equal(await page.locator('.unavailable-card [href]').count(), 0);
-    assert.match(await page.locator('.intensive-btn').getAttribute('href'), /6285183001691.*INTENSIVE/);
+    assert.equal(await page.locator('.unavailable-card :is(button, a, [tabindex], .pax-controls, .pax-total-box)').count(), 0);
+    assert.equal(await page.locator('.unavailable-card [href]:not(use)').count(), 0);
+    const inquiry = new URL(await page.locator('.intensive-btn').getAttribute('href'));
+    assert.equal(inquiry.origin + inquiry.pathname, 'https://wa.me/6285183001691');
+    assert.equal(inquiry.searchParams.get('text'), "Hi! I'm interested in the INTENSIVE SURFING TRIP custom package.");
     if (javaScriptEnabled) {
-      await page.locator('[data-id="5"] .increase').click();
-      await page.locator('[data-id="9"] .increase').evaluate(button => button.click());
-      await page.locator('[data-id="10"] .increase').evaluate(button => button.click());
-      await page.locator('[data-id="10"] .increase').evaluate(button => button.click());
-      assert.deepEqual(await page.locator('.pax-number').allTextContents(), ['2', '1', '2', '3', '1', '1', '1', '1', '1']);
+      for (const [index, extra] of [1, 0, 1, 2, 0, 0].entries()) {
+        await page.locator('.packages-swiper').evaluate((slider, i) => slider.swiper.slideTo(i % 5, 0), index);
+        for (let n = 0; n < extra; n++) await page.locator('.swiper-slide-active .increase').click();
+      }
+      assert.deepEqual(await page.locator('.pax-number').allTextContents(), ['2', '1', '2', '3']);
+      assert.equal(await page.locator('[data-id="5"] .pax-total').textContent(), 'Rp 1.900.000');
     }
     await ctx.close();
     console.log('OK exact totals, WhatsApp drafts and availability, JS enabled:', javaScriptEnabled);
