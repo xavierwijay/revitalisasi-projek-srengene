@@ -1,8 +1,8 @@
 # Srengenge Surf Trip implementation plan
 
-**Phase 2 review · 22 December 2026 · baseline `d667737`**
+**Phase 3 review · 22 December 2026 · baseline `684a62b`**
 
-The approved technical cleanup is complete on the local branch. See the [technical audit](TECHNICAL_AUDIT.md) for results. Phases 3–6 remain proposals. Phase 3 requires separate approval.
+Phase 3 is complete locally. See the [architecture guide](ARCHITECTURE.md) and [resumed validation](TECHNICAL_AUDIT.md#phase-3-results). Phases 4–6 remain proposals. Wait for review and approval before starting Phase 4.
 
 ## Decisions and boundaries
 
@@ -10,7 +10,7 @@ Keep a one-page static Astro 7.5.2 site, existing section order, orange and sand
 
 | Topic | Decision or recommendation | Status |
 |---|---|---|
-| Approval to implement | Phase 2 only. | Local work complete. Stop for review. |
+| Approval to implement | Phases 2 and 3 approved for implementation. | Phase 3 awaits review. No performance changes or deployment. |
 | Offline use | Retire the worker safely. The current inquiry flow requires connectivity. | Approved and implemented locally. |
 | Calculated totals | Use exact Indonesian rupiah amounts in cards and drafts. ID 5 × 3 is Rp 2.850.000. | Approved and tested. Unit prices unchanged. |
 | Business facts | Owner to confirm basecamp postal region, Maps listing and pin, pickup location versus destination, public name, hours, payments and availability. | Keep discrepancies documented. Do not publish guessed facts, invented review dates or new map coordinates. |
@@ -18,27 +18,26 @@ Keep a one-page static Astro 7.5.2 site, existing section order, orange and sand
 
 Work only in the modernization checkout on `refactor/technical-modernization`. Leave the original repository, `main` and the stable tag untouched. Recheck HEAD and the user's changes before each phase. Use small local commits after approval, with one concern per commit. Record their actual hashes in the phase report. Never push, merge or deploy as part of this plan.
 
-## Proposed architecture
+## Current architecture
 
 | Owner | Responsibility |
 |---|---|
 | `src/pages/index.astro` | Compose the eight existing sections in order. Keep only truly page-wide setup here. |
-| `src/layouts/Layout.astro` and `astro.config.mjs` | One site origin, shared imports, language, head and derived metadata. Render structured data from trusted build-time data. |
+| `src/layouts/Layout.astro` and `astro.config.mjs` | Shared imports, language, canonical URL and document head. Preserve the existing apex host until confirmed. |
 | `src/data/packages.ts` | Ordered typed records with stable IDs, names, durations, features, status and integer IDR prices. Represent custom inquiries separately from fixed-price and unavailable offers. |
-| `src/data/business.ts` | Shared, verified contact channels and owner-approved address and Maps fields. Distinguish basecamp from trip destinations. |
-| `src/lib/booking.ts` | Pure quantity, total, compact-format and URL functions shared by Astro and the browser. Inputs come from the same records. Avoid sending feature lists or a second price table to the browser. |
+| `src/data/business.ts` | Shared contact channels and existing Maps link. Unconfirmed location copy stays in its current context. |
+| `src/lib/booking.ts` | Shared currency, compact unit label and WhatsApp URL functions. Each card owns its passenger count. |
 | `Packages.astro` and `PackageCard.astro` | Section owns the carousel. Card renders one record, valid initial links and the correct controls for its state. Enhance only bookable cards. |
 | `Header`, `Gallery`, `About`, `Reviews`, `Contact`, `Footer`, `Hero` | Own local markup, styles and controls. Share repeated navigation or review data when it removes duplication. Keep gallery art direction intact. |
 | `src/styles/` | A small global reset, tokens, base typography, focus, layout primitives and required vendor CSS. Keep section-specific rules with their components. |
-| `src/assets/` and `public/` | Process responsive photos and artwork through Astro where useful. Keep stable public URLs for crawlers, social cards, favicons and the transitional worker. |
+| `src/data/navigation.ts`, `reviews.ts` and `metadata.ts` | Shared navigation, review quotations and the published search claims. Keep unresolved schema offers separate from booking prices. |
+| `public/` | Stable public URLs for existing images, crawlers, favicons and the transitional worker. |
 
-Use native elements and Astro-processed scripts. Initialize once against each section's root and pass Swiper explicit local controls. Two or three configurations can remain local. Extract a small shared initializer only for repeated behavior. Avoid lifecycle listeners for a router the app does not use. If an instance is recreated at a breakpoint, destroy it and release its listeners first.
-
-Use lowercase, hyphenated component classes, `data-*` for script hooks and native attributes for state. Retain existing fragment IDs. Build on the existing color variables with semantic text, action, surface, spacing, font size, line height, radius, gutter and maximum-width tokens. Use bounded fluid sizing for headings and spacing. Define named breakpoint values for Swiper and document matching literal CSS queries alongside them. CSS custom properties cannot be substituted directly into ordinary media query conditions. Start from existing content thresholds, including 640, 768, 1024 and 1280 px, and keep Contact's 900 px switch if measurements support it.
+Use the [component ownership rules](ARCHITECTURE.md#component-boundaries) and [CSS conventions](ARCHITECTURE.md#css-conventions) for future changes. Keep the existing breakpoint behavior until the responsive review.
 
 ## Phase 2 — Technical cleanup
 
-**Implemented locally. Awaiting review before Phase 3.** The approved change to exact totals replaces the earlier proposal to keep compact totals. The [audit results](TECHNICAL_AUDIT.md#phase-2-results) include actual checks, limitations and before/after measurements.
+**Implemented and approved at `684a62b`.** The approved change to exact totals replaces the earlier proposal to keep compact totals. The [audit results](TECHNICAL_AUDIT.md#phase-2-results) include actual checks, limitations and before/after measurements.
 
 | Commit | Outcome | Local verification |
 |---|---|---|
@@ -56,21 +55,25 @@ Use lowercase, hyphenated component classes, `data-*` for script hooks and nativ
 - Revert individual local checkpoints in reverse dependency order if needed. Keep worker retirement separate from unrelated rollbacks. Git cannot restore deleted cache contents. Never reintroduce the original origin-wide deletion logic.
 - No unused public PNGs were removed. Three files lack local references, but historical external links could not be ruled out. No archive deletion is proposed.
 
-### Review gate
+### Phase 2 handoff
 
-Phase 2 addresses W1, L1, N1, R1, J1 and the B1 calculation issue. It reduces C1, A1 and H1. Remaining duplication in card markup, long-term design tokens, performance work, broader accessibility checks and search metadata stay in later phases. Preserve the exact total behavior and reuse the committed checks. A full package catalog and a shared card component have not been introduced.
+Phase 2 addressed W1, L1, N1, R1, J1 and the B1 calculation issue. Preserve the exact totals, fallbacks, worker retirement and independent controls through later phases.
 
 ## Phase 3 — Consolidate data and component ownership
 
-**Priority 2 · B1, C1, H1, S1**
+**Implemented locally · B1, C1, H1, S1 · awaiting review**
 
-1. **`refactor: render packages and booking links from one catalog`** — Transcribe all eight records unchanged. Keep features, casing, labels, durations and display order. Derive initial totals, data attributes and a one-person WhatsApp URL at build time. Use a pure integer total and separate formatter. Reuse Phase 2's `formatIDR` and `bookingURL` helpers to preserve exact quotes. Disable or hide enhanced controls until usable. Avoid any link on unavailable cards.
-2. **`refactor: share verified business and repeated section data`** — Consolidate contact destinations while retaining per-entry messages. Render duplicate nav links from a common list. Extract repeated review markup and icons where beneficial. Keep owner-dependent fields pending and metadata corrections in Phase 6.
-3. **`refactor: scope section styles and introduce layout tokens`** — Move one section at a time, comparing computed styles and screenshots at each step. Remove one obsolete rule family only after checking markup, dynamic classes, hover, focus, autoplay and breakpoints. Separate vendor overrides from base styles. Preserve public class hooks where needed.
+| Checkpoint | Implementation | Verification |
+|---|---|---|
+| `3d98fc0` | Introduced a typed eight-record catalog and one reusable card. Kept booking helpers, distinct availability states and static initial links. | Compared titles, durations, unit prices, 45 inclusions, exact drafts and disabled states. |
+| `d8e31da` | Shared contact destinations, navigation, testimonials and metadata. Consolidated repeated templates, moved AOS initialization to Hero and resolved active diagnostics. | Preserved generated copy, addresses, links and parsed schema. Checked navigation, interactions and types. |
+| `abe2483` | Scoped component styles, introduced shared tokens and separated carousel fallback and vendor rules. | Rebuilt against Phase 2, reran all five browser suites and compared 12 screenshot pairs. |
 
-**Exit criteria** — One price source drives each card, initial URL, client calculation and subsequent eligible offer generation. Tests cover all eight states, minimum one, 1/2/3/5/10 passengers, repeated increments, independent counters and decoded URLs. In particular, ID 5 × 3 remains explicitly covered. Retain the custom inquiry without creating a zero-price offer. With scripts disabled the initial inquiry links work. Global rule and `!important` counts fall from the baseline without replacing them with equivalent local overrides. No unapproved visual change.
+The recovered checkout already had the first two commits. The resumed session finished the CSS and documentation checkpoints. See [measurements, test coverage and limitations](TECHNICAL_AUDIT.md#phase-3-results). No business claims were reconciled without approval.
 
-**Rollback** — Revert data rendering and CSS moves separately. Keep initial-link logic together with the catalog version that created it.
+**Rollback** — Revert the CSS checkpoint independently if necessary. For a full rollback, revert application checkpoints in reverse order so shared imports remain valid. Preserve the Phase 2 fixes and retirement endpoint. Rebuild and run the same regression suites after each rollback.
+
+**Review gate** — Phase 4 is pending approval. Establish comparable performance measurements before changing image sizes, loading, fonts or animation code.
 
 ## Phase 4 — Reduce delivery and rendering costs
 

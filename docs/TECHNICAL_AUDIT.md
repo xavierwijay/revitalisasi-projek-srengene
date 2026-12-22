@@ -1,8 +1,69 @@
 # Srengenge Surf Trip technical audit
 
+## Phase 3 results
+
+**22 December 2026 · local branch `refactor/technical-modernization` · application checkpoint `abe2483`**
+
+Phase 3 is ready for review. The [architecture guide](ARCHITECTURE.md) explains the source tree, component boundaries, catalog, browser lifecycle, tokens and owner decisions. [Implementation checkpoints](IMPLEMENTATION_PLAN.md#phase-3--consolidate-data-and-component-ownership) separate application changes from documentation.
+
+### Recovery and evidence
+
+- **Earlier session.** The checkout contained `3d98fc0` (catalog, card, booking and tests) and `d8e31da` (shared data, repeated sections and typing). Nothing was staged. Scoped styles, two new stylesheets, layout imports, README and the architecture guide still needed local commits. The earlier session reported a clean temporary install and matching build. Its temporary logs and screenshots were unavailable on resumption.
+- **Resumed session.** Preserved the existing `dist/` before rebuilding. Compared every output file against the fresh production build with `diff -qr` and found no differences. Built the Phase 2 source from `git archive 684a62b` in a temporary directory with the same installed dependencies. The measurements and test results below come from the resumed session. No checkout switch, application rewrite or project dependency installation was necessary.
+
+### Measured changes
+
+| Metric | Phase 2 · `684a62b` | Phase 3 · `abe2483` |
+|---|---:|---:|
+| Source files under `src/` | 12 | 21 |
+| Source bytes | 186,111 | 118,831 |
+| Source lines counted by newline | 7,564 | 4,370 |
+| Package card templates | 8 | 1 |
+| Rules across all shared stylesheets | 668 | 41 |
+| Rules including component styles | 846 | 434 |
+| Declarations including component styles | 3,151 | 1,677 |
+| `!important` across all authored CSS | 109 | 4 |
+| External production CSS bytes | 117,783 | 92,710 |
+| External production JS bytes | 107,442 | 107,423 |
+| Generated HTML bytes | 62,452 | 63,543 |
+
+PostCSS counts include keyframe steps. The new shared count includes tokens, base and carousel styles. `global.css` alone is 3,736 bytes with 28 rules. The four remaining important declarations handle reduced motion and uninitialized controls. Production totals use uncompressed `dist/_astro/` CSS and JS and `dist/index.html`. They exclude public images and the unchanged retirement worker. CSS fell by 25,073 bytes (21.3%). HTML grew by 1,091 bytes with the new scoped markup and booking hooks. These byte counts do not establish a change in field performance.
+
+### Resumed validation
+
+Node 24.22.1, npm 11.19.1, Chrome 158 and external Playwright 1.62.1. All five [browser checks](#reproducing-the-browser-checks) exited 0 with no console errors, page exceptions or missing local resources.
+
+| Check | Observed result |
+|---|---|
+| Build and compatibility | One static page. `npm ls --depth=0` and `npm ls --all` passed. Astro 7.5.2, Swiper 12.2.0, AOS 2.3.4 and sitemap 3.7.8. Manifest, lockfile and public assets unchanged. |
+| Diagnostics | External TypeScript 6.0.3 `tsc --noEmit` and `@astrojs/check` 0.9.12 `astro-check` exited 0. Astro checked 27 files with zero errors, warnings or hints. The standalone tools were restored offline outside the project. Archived scripts stay outside the strict active project. |
+| Static comparison | 906 normalized content tokens and selected attributes matched, including all 45 feature entries, decoded links, image alternatives, metadata and parsed JSON-LD. 15 unique IDs, 17 resolved fragments and 48 local references with files. Both XML sitemaps parsed. Sitemaps, robots and `sw.js` matched byte for byte. |
+| Widths | 320, 375, 390, 414, 768, 1024, 1280, 1440 and 1920 px passed with stubbed fonts and again with Google Fonts enabled. All eight packages reachable in order and back to the start. No document overflow, sampled row clipping or Swiper size mismatch. |
+| Booking | Four fixed offers at 1, 2, 3, 5 and 10 passengers, exact displayed and decoded WhatsApp amounts, decrement floor, independent counters and initial links without JS. ID 5 × 3 produced Rp 2.850.000. One custom inquiry without a price and three unavailable cards without links. |
+| Navigation and fallback | Dialog focus, keyboard, Escape, backdrop, close button, scroll lock and restoration, responsive change and desktop anchors passed. Disabled JS and unavailable modules both preserved the visible hero, footer navigation and six mobile photos. All eight fallback cards fit without overlap at 320, 768 and 1440 px. |
+| Interaction | Mobile gallery 4 → 6 → 4, desktop gallery, independent swipes, keyboard, mouse and touch controls, final package at 768 px, Tab through the five inquiries, autoplay pause, resume and reduced motion passed. |
+| Worker | Fresh, orphaned caches, returning profiles, update-only and unrelated-root scenarios passed on loopback. Reopen and reload were included. Unrelated workers and caches survived, including `other-app` and `srengenge-future`. |
+| Security | `npm audit --json` exited 1 with four moderate entries covering Astro, css-select, css-what and SVGO. Zero low, high or critical entries. The proposed Astro 5 downgrade was rejected. Keep SVG build inputs trusted and monitor compatible upstream releases. |
+
+### Visual comparison
+
+All **12 regenerated PNG pairs** matched byte for byte and produced zero changed RGBA pixels. Both builds used reduced motion, disabled transitions and animations, decoded local images, loaded Poppins and a stubbed Maps frame. Full-page captures used document height and a clip at the actual viewport width to exclude offscreen slides. Viewport captures used the states below. This checks the captured states only.
+
+| Width | Full page | Viewport | States compared at viewport size |
+|---|---|---|---|
+| 390 | 390 × 6695 | 390 × 844 | Hero, open dialog, expanded gallery, ID 5 at three passengers |
+| 768 | 768 × 6332 | 768 × 960 | Hero, open dialog, ID 5 at three passengers |
+| 1440 | 1440 × 6377 | 1440 × 960 | Hero, ID 5 at three passengers |
+
+### Limitations and remaining decisions
+
+The resumed checks reused installed project dependencies. The earlier clean install was not repeated. No WhatsApp message was sent. Production worker populations, real devices, Safari, Firefox, screen readers, live Maps interaction, rich-result validation, zoom, animation timing, fresh axe scans and field Web Vitals were outside the resumed checks. Phase 2 contrast and heading-order findings remain open. The standalone type tools and browser runner remain external prerequisites.
+
+The [owner decision table](ARCHITECTURE.md#owner-decisions) records region, map, identity, offer, business hours, payment, testimonial and canonical host conflicts. Preserve the published claims until verified. Keep worker retirement available for returning visitors. Phase 4 requires approval before any performance changes.
+
 ## Phase 2 results
 
-**Local implementation on `refactor/technical-modernization` · 22 December 2026.** Phase 1 findings below describe `d667737`. This section supersedes the old pricing recommendation and status. Phase 3 remains pending review. The [implementation plan](IMPLEMENTATION_PLAN.md#phase-2--technical-cleanup) records checkpoints and rollback steps.
+**Local implementation on `refactor/technical-modernization` · 22 December 2026.** Phase 1 findings below describe `d667737`. This section supersedes the old pricing recommendation and status. Phase 2 was approved before the architecture work. The [implementation plan](IMPLEMENTATION_PLAN.md#phase-2--technical-cleanup) records checkpoints and rollback steps.
 
 | Area | Phase 1 | Phase 2 evidence |
 |---|---|---|

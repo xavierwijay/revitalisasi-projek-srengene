@@ -1,36 +1,37 @@
-# Srengenge Surf Camp - Modernized with Astro
+# Srengenge Surf Trip
 
-This project has been modernized from a legacy HTML/CSS/JS site to a component-based Astro project.
+One static page built with Astro 7.5.2. Astro renders the catalog, navigation, contact links and initial booking drafts at build time. Small browser scripts enhance the menu, gallery, booking counters, Swiper carousels and AOS hero.
 
-## Project Structure
+## Local development
 
-- **src/components/**: UI components (Header, Hero, About, etc.)
-- **src/layouts/**: Global layout (Layout.astro)
-- **src/pages/**: Entry points (index.astro)
-- **src/styles/**: Global styles (migrated from styles.css)
-- **public/img/**: Static assets
-- **legacy_backup/**: Original files (index.html, etc.) for reference.
+Use a Node version supported by the locked Astro release. The Phase 3 checks used Node 24.22.1 and npm 11.19.1.
 
-## Getting Started
+```sh
+npm ci
+npm run dev
+```
 
-1.  **Install dependencies**:
-    ```bash
-    npm install
-    ```
+Run `npm run build` to generate `dist/` and `npm run preview` to inspect it. Keep `public/sw.js` available at the root for former visitors. The site does not install a new offline worker.
 
-2.  **Start Development Server**:
-    ```bash
-    npm run dev
-    ```
+## Where to make changes
 
-3.  **Build for Production**:
-    ```bash
-    npm run build
-    ```
+- Edit [packages.ts](src/data/packages.ts) to change a trip. Keep IDs stable and prices in whole IDR. Rebuild to publish any data change. The [booking tests](tests/booking.cjs) independently encode the approved prices and states.
+- Use [business.ts](src/data/business.ts) for shared contact destinations. Read the [open owner decisions](docs/ARCHITECTURE.md#owner-decisions) before editing location or search claims.
+- Edit the section's own `.astro` file for its markup, interactions and scoped CSS. Use [tokens.css](src/styles/tokens.css) for reusable values. The [architecture guide](docs/ARCHITECTURE.md) covers file ownership, CSS and fallbacks.
+- Keep the historical files in `legacy_backup/` outside the site. The current source is under `src/`.
 
-## Modernization Features
+## Verification
 
-- **Component Architecture**: Code broken down into manageable chunks.
-- **Astro Optimization**: Built-in performance handling for scripts and styles.
-- **Swiper & AOS Integration**: Modern npm package integration instead of CDN links.
-- **Mobile Responsive**: Preserved and verified.
+Run the browser checks against a fresh build. They use an external Playwright installation and Chromium. If needed, set `NODE_PATH` to the directory containing the Playwright package and `CHROME_PATH` to the Chrome executable.
+
+```sh
+npm run build
+npm ls --all
+for suite in widths navigation interactions booking worker; do
+  node "tests/$suite.cjs" || exit 1
+done
+```
+
+The runner serves `dist/` on loopback, isolates browser profiles and intercepts external requests. Set `LIVE_FONTS=1` for Google Fonts. Booking checks inspect URLs without sending messages. The worker suite uses isolated registrations and benign fixtures.
+
+For type checks, run `tsc --noEmit` and `astro-check` from the project root with TypeScript and `@astrojs/check` available externally. Run `npm audit --json` separately. See the [audit](docs/TECHNICAL_AUDIT.md) for actual results and the [plan](docs/IMPLEMENTATION_PLAN.md) for review gates.
