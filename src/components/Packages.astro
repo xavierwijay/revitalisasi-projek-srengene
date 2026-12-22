@@ -263,6 +263,16 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     }
   }
 
+  @media (max-width: 768px) {
+    .packages-section {
+      padding-top: var(--space-5);
+    }
+
+    .section-art {
+      height: 81px;
+    }
+  }
+
   @media (min-width: 768px) {
     .container {
       --columns: 2;
