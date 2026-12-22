@@ -1,10 +1,80 @@
 # Srengenge Surf Trip technical audit
 
+## Phase 4 results
+
+**Phase 3 baseline `b566fc5` · 22 December 2026 · local static builds**
+
+Read the [protocol](performance/README.md), [checkpoint log](PHASE_4_PROGRESS.md), [baseline runs](performance/baseline.json), [final runs](performance/final.json) and [first cold request waterfalls](performance/WATERFALLS.md). These results refer to lab profiles. No field INP or production Core Web Vitals compliance is inferred.
+
+### Load and interaction measurements
+
+Lighthouse 13.9.1 and Chrome 158 used DevTools throttling with a local gzip server. Mobile used 390 × 844, DPR 2, 4× CPU slowdown, 100 ms latency and 4 Mbit/s download. Desktop used 1440 × 960, DPR 1, native CPU, 40 ms and 10 Mbit/s. Each cell is the median of five cold or three warm runs per build and profile. The [repeated cache measurements](performance/README.md#repeated-cache-measurements) include the initial series and two more comparisons of the same outputs. Times are milliseconds. A smaller value is better for each column.
+
+| Profile | Build | FCP | LCP | CLS | TBT | Speed Index |
+|---|---|---:|---:|---:|---:|---:|
+| Mobile cold | Phase 3 | 1366 | 2264 | 0.00308 | 1269 | 4945 |
+| Mobile cold | Phase 4 | 833 | 1799 | 0.00308 | 1106 | 1669 |
+| Desktop cold | Phase 3 | 970 | 1626 | 0 | 113 | 2422 |
+| Desktop cold | Phase 4 | 554 | 1592 | 0 | 61 | 1253 |
+| Mobile warm | Phase 3 | 837 | 2010 | 0.00308 | 2184 | 1493 |
+| Mobile warm | Phase 4 | 476 | 2207 | 0.00308 | 956 | 827 |
+| Desktop warm | Phase 3 | 354 | 851 | 0 | 58 | 944 |
+| Desktop warm | Phase 4 | 529 | 1600 | 0 | 5 | 682 |
+
+Cold FCP and visual completion improved. Mobile cold LCP improved by 465 ms. Desktop improved by just 34 ms, small relative to the variability. **Warm LCP regressed by 197 ms on mobile and 749 ms on desktop** despite cache hits. All warm mobile samples switched from lettering to the small hero heading. Desktop warm visits previously selected the logo twice and the heading once. The final visits selected the heading twice and the hero section once. These changes complicate interpretation of the LCP differences.
+
+**Main-thread blocking remains open.** The first three cold runs showed TBT rising from 639 to 1106 ms on mobile and 17 to 61 ms on desktop. After the repeats, median TBT fell relative to baseline on both profiles. Mobile cold TBT ranged from 439 to 5101 ms before and 689 to 1367 ms after. CPU scheduling varies, and earlier paint changes the measured blocking window. These results do not establish a consistent improvement in startup responsiveness.
+
+All ten Phase 3 cold runs selected `.hero-title`. Final cold mobile chose the same lettering, while desktop chose `.hero-seo-h1`. On the first mobile run, lettering finished at 605 ms versus 1183 ms. The background finished at 1604 ms versus 7237 ms. Element render delay still accounted for 1134 ms of the first final mobile LCP. The entrance animation and main-thread work warrant profiling together before any change in motion design.
+
+The [baseline](performance/baseline-browser.json) and [final interaction samples](performance/final-browser.json) recorded seven real booking increments at each width. Median click to second animation frame moved from 27 to 26 ms on mobile and 37 to 27 ms on desktop. Median reported click Event Timing moved from 16 to 24 ms and 40 to 16 ms respectively. These are small, unthrottled observations of one interaction after startup, with quantized timings and a 16 ms Event Timing threshold. No field INP data was available.
+
+### Network and build output
+
+| Median cold bytes | Mobile before | Mobile after | Desktop before | Desktop after |
+|---|---:|---:|---:|---:|
+| HTML | 11,996 | 13,860 | 11,996 | 13,860 |
+| Images | 3,406,650 | 762,576 | 3,132,016 | 725,693 |
+| Fonts | 79,099 | 40,212 | 79,099 | 40,212 |
+| Stylesheets | 15,174 | 11,443 | 14,826 | 11,443 |
+| Scripts | 35,191 | 30,108 | 35,191 | 30,108 |
+| Other, including favicon | 0 | 6,501 | 0 | 6,501 |
+| **Total** | **3,548,110** | **864,700** | **3,273,128** | **827,817** |
+| HTTP requests | 39 | 28 | 38 | 32 |
+
+Baseline mobile stylesheet transfer varied by 348 bytes across visits. Total cold transfer fell by 75.6% on mobile and 74.7% on desktop. Images alone fell by 77.6% and 76.8%. Warm transfers were limited to HTML. Local cache policy is a lab assumption. Uncompressed output changed from 63,543 to 72,469 HTML bytes, 92,710 to 67,428 CSS bytes and 107,423 to 92,593 external JS bytes. Additional HTML includes responsive image candidates and dimensions. Extra on-disk image versions are described in the [34-file inventory](performance/IMAGES.md).
+
+- **Images.** Used Astro Image for visible assets and getImage for the CSS background and favicon. WebP preserves transparency, uses one modern format and avoids an additional Picture source for each asset. The original 1531 × 861 background retains the width needed for height-based phone cropping. A single preload advances the CSS image request. The lettering alone receives high fetch priority. 41 images have dimensions, 32 have srcsets and 39 are lazy. All historical PNGs and social image URLs remain available.
+- **Fonts.** The prior blocking Google stylesheet requested 300–800. Loaded resources comprised five Latin faces plus another 400 subset. The local [licensed files](performance/FONTS.md) cover 400–800. The CSS 900 declaration still matches the heaviest available face. Unused 300 and additional scripts are excluded. The local stylesheet remains render blocking. No font preload was added. Check glyph support when adding new languages.
+- **JavaScript and CSS.** AOS retirement removed a 14,830-byte chunk and 25,896 bytes of CSS relative to the font checkpoint. The three existing hero animations retained normal keyframes, delays, durations and end opacity. Reduced motion now skips their delays. Swiper and the three section entry points total 92,593 external bytes, including shared navigation and pagination chunks of 71,910 and 8,763. Selective imports preserve touch, accessibility, controls and autoplay. Initial mobile JS coverage reported 49,518 of 110,428 local source characters used before and 39,283 of 95,598 after. CSS usage was 44,775 of 92,815 and 43,640 of 67,533. Coverage includes inline code. Unvisited states are not a removal list.
+- **Network.** Removed external font preconnects and CSS. The full PNG favicon had shared the original header request. Once the logo became WebP, that icon caused its own 112,796-byte request. A 64 px PNG now transfers 6,501 bytes. Both tested profiles issued zero initial map requests and one on scrolling. Keep native iframe lazy loading and the existing Maps URL. No new caching worker or third-party facade.
+
+### Visual and functional validation
+
+- The [12 final comparisons](performance/final-visual.json) covered full pages, heroes, mobile and tablet menus, the expanded mobile gallery and three-passenger quotes. Full document heights stayed at 6695, 6332 and 6377 px for 390, 768 and 1440 px respectively. No visible box moved or resized by more than 1 CSS px. Full-page mean RGB channel differences were 0.720, 0.633 and 0.599 out of 255. The largest mean difference was 2.467 in the expanded gallery. The [image checkpoint](performance/images-visual.json) captures the WebP change separately. Manual inspection of desktop and mobile heroes, menu edges and the mobile gallery showed slightly softer texture with the same composition and readable lettering. Subsequent hero edge differences accompanied removal of composited AOS transforms. Font migration alone produced identical captures.
+- A [separate delayed WOFF2 check](performance/final-assets.json) at 390 and 1440 px held the fonts until after initial rendering. All five faces then loaded. Hero heights stayed 844 and 960 px, heading heights stayed 34 px and the larger CTA narrowed from 226 to 224 px. The full document grew by 148 and 44 px as text reflowed. Mobile shift entries during the probe summed to 0.00336 and included the About sticker. Desktop showed no entries. These sums are separate from navigation CLS. Keep the fallback usable and recheck wrapping with slow fonts during responsive testing.
+- All five existing Chrome suites passed against the final build without reported console errors, uncaught page errors or missing local resources. Widths were 320, 375, 390, 414, 768, 1024, 1280, 1440 and 1920 px. All eight cards were reachable at each width. A separate pass forced every lazy image to decode at each width, with 41 successful decodes, one background request and zero document overflow each time.
+- Navigation, focus, scroll locking, failed modules, JavaScript disabled, gallery, keyboard, independent touch and mouse controls, autoplay, pause and reduced motion passed. Four fixed-price packages matched exact totals and decoded WhatsApp drafts at 1, 2, 3, 5 and 10 passengers and back to 1. Three at Rp 950.000 still give Rp 2.850.000. One custom inquiry and three unavailable packages retained their states. The worker suite covered fresh, orphaned cache, returning, update and unrelated-root cases, including unrelated cache preservation.
+- A static comparison against the retained Phase 3 build matched 850 text tokens and selected attributes, all 45 inclusions, JSON-LD, map destination and canonical URL. All 144 local references checked resolved. Sitemaps parsed and matched. Robots, original PNGs and the retirement endpoint were byte-identical.
+- Production build and npm dependency tree passed. External TypeScript 6.0.3 passed with `--noEmit`. Astro diagnostics via `@astrojs/check` 0.9.12 reported 0 errors, warnings or hints across 29 files. npm audit exited 1 with the same four moderate entries through Astro, SVGO, css-select and css-what, zero high or critical. Track compatible upstream fixes. No downgrade or forced fix was applied.
+
+### Remaining risk and test limits
+
+A supplementary Chrome long-animation-frame trace under CPU contention showed forced layout during carousel initialization in both builds, including Packages. It was taken under different conditions and cannot attribute the TBT change. Isolate startup work with a performance trace on a representative phone before changing Swiper initialization. Verify touch and keyboard readiness and layout stability before deferring any controls.
+
+No production field data, device fleet, Safari, Firefox, assistive technology, live Maps interaction, message delivery, CDN or deployment tests were included. The browser suites intercept external destinations. The lab recorded the map request and decoded WhatsApp drafts without sending messages. The [owner decisions](ARCHITECTURE.md#owner-decisions) on location, business identity, host, offers, hours, payments and testimonials remain open.
+
+### Hosting recommendations for a future staging review
+
+Verify compressed text responses and content types, negotiated Brotli or gzip, immutable caching only for content-hashed URLs and revalidation for HTML and `/sw.js`. Version public font URLs when replacing their contents. Confirm the existing worker script remains directly available at root scope over HTTPS, including for previously used origins. Check apex and www behavior with the owner before changing redirects or canonicals. No production or CDN configuration changed.
+
+**Review gate** — Phase 4 awaits review. After approval, prioritize breakpoint boundaries, short landscape screens, touch targets, zoom, wrapping during font swap and carousel geometry on physical devices. Phase 5 has not started.
+
 ## Phase 3 results
 
 **22 December 2026 · local branch `refactor/technical-modernization` · application checkpoint `abe2483`**
 
-Phase 3 is ready for review. The [architecture guide](ARCHITECTURE.md) explains the source tree, component boundaries, catalog, browser lifecycle, tokens and owner decisions. [Implementation checkpoints](IMPLEMENTATION_PLAN.md#phase-3--consolidate-data-and-component-ownership) separate application changes from documentation.
+Phase 3 was approved at `b566fc5`. The [architecture guide](ARCHITECTURE.md) explains the source tree, component boundaries, catalog, browser lifecycle, tokens and owner decisions. [Implementation checkpoints](IMPLEMENTATION_PLAN.md#phase-3--consolidate-data-and-component-ownership) separate application changes from documentation.
 
 ### Recovery and evidence
 
@@ -59,7 +129,7 @@ All **12 regenerated PNG pairs** matched byte for byte and produced zero changed
 
 The resumed checks reused installed project dependencies. The earlier clean install was not repeated. No WhatsApp message was sent. Production worker populations, real devices, Safari, Firefox, screen readers, live Maps interaction, rich-result validation, zoom, animation timing, fresh axe scans and field Web Vitals were outside the resumed checks. Phase 2 contrast and heading-order findings remain open. The standalone type tools and browser runner remain external prerequisites.
 
-The [owner decision table](ARCHITECTURE.md#owner-decisions) records region, map, identity, offer, business hours, payment, testimonial and canonical host conflicts. Preserve the published claims until verified. Keep worker retirement available for returning visitors. Phase 4 requires approval before any performance changes.
+The [owner decision table](ARCHITECTURE.md#owner-decisions) records region, map, identity, offer, business hours, payment, testimonial and canonical host conflicts. Preserve the published claims until verified. Keep worker retirement available for returning visitors. Phase 4 results are recorded above.
 
 ## Phase 2 results
 

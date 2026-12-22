@@ -50,3 +50,11 @@ Ran `npm run build`, `npm ls --all`, Git review and the three protocol commands 
 All [12 visual comparisons](performance/final-visual.json) stayed within 1 px of baseline geometry. The five browser suites in README passed. Nine widths reached eight cards. The static comparison verified all 45 inclusions and unchanged metadata, original PNGs, sitemaps, robots and worker. Separate [decode and delayed font checks](performance/final-assets.json) logged one hero background request and 41 decoded images at every width, with stable hero heights during font swap. TypeScript and Astro diagnostics passed. `npm audit --json` returned four moderate entries, zero high or critical.
 
 **Next action** — Complete the additional paired cache measurements, record the combined medians, limitations and owner decisions in the audit and update the implementation plan. Do not start Phase 5.
+
+## Review handoff
+
+Final application commit `41264b8`. Repeated both builds with `BUILD=<output> node tests/performance.cjs <label> 1` in order final-a, baseline-a, baseline-b, final-b. The [reproduction guide](performance/README.md#repeated-cache-measurements) links the four extra result files and includes the aggregation command. Updated this log, the [audit](TECHNICAL_AUDIT.md#phase-4-results) and [implementation plan](IMPLEMENTATION_PLAN.md). No further application changes.
+
+Five cold and three warm visits per build and profile gave mobile/desktop cold LCP of 2264/1626 ms before and 1799/1592 ms after. Cold transfer fell from 3,548,110/3,273,128 to 864,700/827,817 bytes. Warm LCP rose from 2010/851 to 2207/1600 ms. TBT direction varied between samples. Investigate main-thread load and hero paint timing on physical devices. Field INP remains unknown. The final `npm run build`, static comparison, `npm ls --all` and Git checks passed.
+
+**Next action** — Wait for Phase 4 review and owner approval before starting Phase 5. Retrieve the documentation checkpoint with `git log -1 --oneline -- docs/PHASE_4_PROGRESS.md`. No push, merge or deployment.

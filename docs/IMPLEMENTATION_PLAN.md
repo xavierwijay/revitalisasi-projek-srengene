@@ -1,8 +1,8 @@
 # Srengenge Surf Trip implementation plan
 
-**Phase 3 review · 22 December 2026 · baseline `684a62b`**
+**Phase 4 review · 22 December 2026 · baseline `b566fc5`**
 
-Phase 3 is complete locally. See the [architecture guide](ARCHITECTURE.md) and [resumed validation](TECHNICAL_AUDIT.md#phase-3-results). Phases 4–6 remain proposals. Wait for review and approval before starting Phase 4.
+Phase 4 is complete locally. See the [architecture guide](ARCHITECTURE.md), [performance evidence](TECHNICAL_AUDIT.md#phase-4-results) and [checkpoint log](PHASE_4_PROGRESS.md). Phases 5 and 6 remain proposals. Wait for approval before any Phase 5 work.
 
 ## Decisions and boundaries
 
@@ -10,7 +10,7 @@ Keep a one-page static Astro 7.5.2 site, existing section order, orange and sand
 
 | Topic | Decision or recommendation | Status |
 |---|---|---|
-| Approval to implement | Phases 2 and 3 approved for implementation. | Phase 3 awaits review. No performance changes or deployment. |
+| Approval to implement | Phases 2–4 approved for implementation. | Phase 4 awaits review. No deployment. |
 | Offline use | Retire the worker safely. The current inquiry flow requires connectivity. | Approved and implemented locally. |
 | Calculated totals | Use exact Indonesian rupiah amounts in cards and drafts. ID 5 × 3 is Rp 2.850.000. | Approved and tested. Unit prices unchanged. |
 | Business facts | Owner to confirm basecamp postal region, Maps listing and pin, pickup location versus destination, public name, hours, payments and availability. | Keep discrepancies documented. Do not publish guessed facts, invented review dates or new map coordinates. |
@@ -61,7 +61,7 @@ Phase 2 addressed W1, L1, N1, R1, J1 and the B1 calculation issue. Preserve the 
 
 ## Phase 3 — Consolidate data and component ownership
 
-**Implemented locally · B1, C1, H1, S1 · awaiting review**
+**Approved at `b566fc5` · B1, C1, H1, S1**
 
 | Checkpoint | Implementation | Verification |
 |---|---|---|
@@ -73,19 +73,23 @@ The recovered checkout already had the first two commits. The resumed session fi
 
 **Rollback** — Revert the CSS checkpoint independently if necessary. For a full rollback, revert application checkpoints in reverse order so shared imports remain valid. Preserve the Phase 2 fixes and retirement endpoint. Rebuild and run the same regression suites after each rollback.
 
-**Review gate** — Phase 4 is pending approval. Establish comparable performance measurements before changing image sizes, loading, fonts or animation code.
-
 ## Phase 4 — Reduce delivery and rendering costs
 
-**Priority 3 · P1, C1, J1**
+**Implemented locally · P1, C1, J1 · awaiting review**
 
-1. **`perf: size responsive artwork and reserve image space`** — Start with the hero, sticker and five section titles. Use Astro image processing, explicit dimensions, sizes matching measured slots and appropriate WebP/AVIF or PNG fallbacks. Compare transparent edges, aspect ratio, object position and small lettering at normal and high pixel densities. Preserve gallery photos, hero gradient and the static social image path. Lazy-load offscreen content only. Confirm the LCP candidate before changing fetch priority.
-2. **`perf: simplify hero animation and font loading`** — Check actual weight usage and fallback metrics. Test fewer Poppins weights before considering self-hosting. Compare CSS-only hero motion against the current three AOS elements. Remove AOS and its imports only with visual and reduced-motion parity. Check the resulting lockfile separately. Keep Swiper if it continues to serve the three carousels.
-3. **`perf: reduce redundant style and script work`** — Measure long tasks, layout shifts and event timing while interacting. Remove unnecessary observers and repeat writes where traces justify it. Keep the Maps frame lazy and sized. Verify images expected at each width load when scrolled into view.
+| Checkpoint | Scope | Evidence |
+|---|---|---|
+| `2c6394b` | Measured the approved Phase 3 build before application edits. | [Reproduction](performance/README.md), [baseline](performance/baseline.json) and [network traces](performance/WATERFALLS.md) |
+| `b189607` | Generated WebP candidates with Astro, reserved dimensions and deferred offscreen content. Kept historical source URLs. | [Inventory](performance/IMAGES.md) and [image comparison](performance/images-visual.json) |
+| `6f8bf06` | Served the same five Latin Poppins weights locally. | [Sources and license](performance/FONTS.md) and [font sample](performance/fonts-browser.json) |
+| `ff59dca` | Retired AOS after validating existing CSS effects and reduced motion. Retained Swiper. | [Script checkpoint](performance/scripts.json) and [visual comparison](performance/scripts-visual.json) |
+| `41264b8` | Reduced the favicon request, reviewed Maps loading and preserved the worker. | [Final lab measurements](performance/final.json), [interaction sample](performance/final-browser.json) and [captures summary](performance/final-visual.json) |
 
-**Exit criteria** — Capture at least three comparable cold runs per representative mobile and desktop profile before and after. Record median LCP, CLS, request bytes by type, candidate identity, fonts and interaction traces. Target at least 30% fewer initial image bytes at 390 px against a matched pre-change run. Require no avoidable image shifts, duplicate hero fetch or unexplained CSS/JS growth. Use the [Core Web Vitals targets](https://web.dev/articles/vitals) of LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms at the field 75th percentile as longer-term objectives. Lab interaction measurements cannot certify field INP. Record missing field data explicitly.
+**Performance review** — Compare the [combined measurements](performance/README.md#repeated-cache-measurements) and [technical audit](TECHNICAL_AUDIT.md#phase-4-results) with the original 30% mobile image reduction target. Check layout stability, a single background fetch and the exact booking flow. Treat LCP ≤2.5 s, CLS ≤0.1 and INP ≤200 ms as field objectives pending real-user data.
 
-**Rollback** — Revert one image group, font change or script removal at a time. Retain originals until quality and external URLs are verified.
+**Rollback** — Revert individual checkpoints in reverse order as needed. Keep package.json and the lockfile together. Restore the prior font stylesheet with the corresponding assets. Do not remove historic PNGs or the worker endpoint. Rebuild and run the same lab profiles and suites.
+
+**Review gate** — No Phase 5 work has started. Review visual quality, network savings, main-thread variability and warm behavior before approving the responsive phase.
 
 ## Phase 5 — Validate responsive behavior
 

@@ -1,0 +1,79 @@
+{
+  "lighthouse": "13.9.1",
+  "runs": [
+    {
+      "formFactor": "mobile",
+      "warm": false,
+      "fcp": 1128,
+      "lcp": 2347,
+      "cls": 0.00308,
+      "tbt": 1162,
+      "si": 1789,
+      "element": "main > section#hero > div.hero-content > img.hero-title",
+      "requests": 28,
+      "bytes": {
+        "Document": 13860,
+        "Stylesheet": 11443,
+        "Image": 762576,
+        "Script": 30108,
+        "Font": 40212,
+        "Other": 6501
+      }
+    },
+    {
+      "formFactor": "mobile",
+      "warm": true,
+      "fcp": 385,
+      "lcp": 2247,
+      "cls": 0.00308,
+      "tbt": 1881,
+      "si": 827,
+      "element": "main > section#hero > div.hero-content > h1.hero-seo-h1",
+      "requests": 27,
+      "bytes": {
+        "Document": 13860,
+        "Stylesheet": 0,
+        "Image": 0,
+        "Script": 0,
+        "Font": 0
+      }
+    },
+    {
+      "formFactor": "desktop",
+      "warm": false,
+      "fcp": 1251,
+      "lcp": 2301,
+      "cls": 0,
+      "tbt": 9,
+      "si": 1345,
+      "element": "main > section#hero > div.hero-content > h1.hero-seo-h1",
+      "requests": 32,
+      "bytes": {
+        "Document": 13860,
+        "Stylesheet": 11443,
+        "Image": 725693,
+        "Script": 30108,
+        "Font": 40212,
+        "Other": 6501
+      }
+    },
+    {
+      "formFactor": "desktop",
+      "warm": true,
+      "fcp": 630,
+      "lcp": 1691,
+      "cls": 0,
+      "tbt": 0,
+      "si": 682,
+      "element": "main > section#hero > div.hero-content > h1.hero-seo-h1",
+      "requests": 31,
+      "bytes": {
+        "Document": 13860,
+        "Stylesheet": 0,
+        "Image": 0,
+        "Script": 0,
+        "Font": 0
+      }
+    }
+  ]
+}
