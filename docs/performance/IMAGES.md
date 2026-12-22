@@ -26,7 +26,7 @@ Original files in `public/img` remain available. Slot widths are CSS px from the
 | mobile/m-g5.png | 479 × 442 | 394297 | Gallery | – / – | 288, 479 |
 | packages.png | 1016 × 228 | 55123 | Menu | – / 89 | 128, 200, 254, 1016 |
 | review.png | 254 × 56 | 14488 | Menu | – / 82 | 128, 200, 254 |
-| srngengelogoo.png | 564 × 296 | 112607 | Header, footer, PNG favicon | 86 / 95 | 128, 192, 288, 564 |
+| srngengelogoo.png | 564 × 296 | 112607 | Header, footer, generated 64 px PNG favicon | 86 / 95 | 128, 192, 288, 564 |
 | stiker/bintanglaut.png | 192 × 220 | 20324 | Sticker | 113 / 192 | 192 |
 | stiker/stikerbintang.png | 212 × 284 | 23187 | Sticker | 52 / 52 | 64, 128, 212 |
 | stiker/stikerbintang2.png | 240 × 232 | 24015 | Sticker | 72 / 52 | 80, 160, 240 |
@@ -39,4 +39,4 @@ Original files in `public/img` remain available. Slot widths are CSS px from the
 | title/judulaboutus.png | 1796 × 308 | 134296 | Section title | 350 / 875 | 350, 700, 875, 1750, 1796 |
 | usersvgg.png | 400 × 400 | 10220 | Review avatar | 50 / 50 | 50, 100, 150, 400 |
 
-31 used PNG sources of 34. Originals total 5609654 bytes. Astro emits 88 variants totalling 4545412 additional bytes on disk. Browser transfer is measured separately in the Lighthouse summaries.
+31 used PNG sources of 34. Originals total 5609654 bytes. Astro emits 88 WebP variants totalling 4,545,412 additional bytes on disk plus a 6,314-byte PNG favicon. Browser transfer is measured separately in the Lighthouse summaries.

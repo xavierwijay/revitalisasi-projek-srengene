@@ -1,0 +1,149 @@
+{
+  "images": [
+    {
+      "width": 320,
+      "dpr": 2,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_Zq0O6t.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 375,
+      "dpr": 2,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_ZzkLcy.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 390,
+      "dpr": 2,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_ZzkLcy.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 414,
+      "dpr": 2,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_ZzkLcy.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 768,
+      "dpr": 2,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_ZzkLcy.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 1024,
+      "dpr": 1,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_ZzkLcy.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 1280,
+      "dpr": 1,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_Zq0O6t.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 1440,
+      "dpr": 1,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_Zq0O6t.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    },
+    {
+      "width": 1920,
+      "dpr": 1,
+      "decoded": 41,
+      "lazy": 39,
+      "lettering": "herotext1.D1Hzg9st_Zq0O6t.webp",
+      "overflow": 0,
+      "heroRequests": 1
+    }
+  ],
+  "delayedFonts": [
+    {
+      "before": {
+        "width": 390,
+        "cta": 180,
+        "hero": 844,
+        "heading": 34,
+        "page": 6547,
+        "faces": 0
+      },
+      "after": {
+        "width": 390,
+        "cta": 180,
+        "hero": 844,
+        "heading": 34,
+        "page": 6695,
+        "faces": 5
+      },
+      "shifts": [
+        [
+          2376,
+          0.00291,
+          [
+            "sticker about-sticker-2"
+          ]
+        ],
+        [
+          3907,
+          0.00036,
+          [
+            "#text",
+            "sticker about-sticker-2"
+          ]
+        ],
+        [
+          4064,
+          9e-05,
+          [
+            "#text",
+            "sticker about-sticker-2"
+          ]
+        ]
+      ]
+    },
+    {
+      "before": {
+        "width": 1440,
+        "cta": 226,
+        "hero": 960,
+        "heading": 34,
+        "page": 6333,
+        "faces": 0
+      },
+      "after": {
+        "width": 1440,
+        "cta": 224,
+        "hero": 960,
+        "heading": 34,
+        "page": 6377,
+        "faces": 5
+      },
+      "shifts": []
+    }
+  ]
+}

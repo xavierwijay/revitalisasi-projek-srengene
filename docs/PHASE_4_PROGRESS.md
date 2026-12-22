@@ -40,3 +40,13 @@ Ran the build, dependency tree, Git checks, cold sample and visual protocol with
 Compared with the font checkpoint, JS shrank 14,830 bytes and CSS 25,896 bytes uncompressed. [Cold transfer](performance/scripts.json) fell 5,083 JS and 2,738 CSS bytes. Single-run mobile/desktop LCP 2175/1777 ms and TBT 703/93 ms show variability. The [baseline coverage](performance/baseline-browser.json) reported 10,224 of 14,830 AOS chunk characters used, shared navigation and pagination chunks of 71,910 and 8,763, and 44,775/39,183 local CSS characters used on mobile/desktop. Swiper already imports selective modules. Retain touch, navigation, pagination, autoplay and accessibility support. Initial coverage misses interactive and responsive states.
 
 **Next action** — Replace the oversized favicon request with a small PNG variant, check Maps deferral and repeat the complete baseline protocol and regression suites. Retain the legacy worker endpoint.
+
+## 5. Network and application validation complete
+
+Input `ff59dca`. Updated the favicon in Layout, the [inventory](performance/IMAGES.md) and performance evidence. The new 64 px PNG brought the additional icon transfer from 112,796 to 6,501 bytes. The map destination and native lazy loading stayed intact. At both sizes the [browser sample](performance/final-browser.json) recorded zero Maps requests initially and one after scrolling. Retained the worker endpoint and selective cleanup.
+
+Ran `npm run build`, `npm ls --all`, Git review and the three protocol commands with label `final`. All eight [navigation samples](performance/final.json) completed. [Waterfalls](performance/WATERFALLS.md) show one remaining blocking stylesheet. Cold transfer fell to 864,700 / 827,817 bytes from 3,547,762 / 3,273,128. Initial three-run cold LCP medians were 1799 / 1542 ms. TBT rose to 1106 / 61 ms. The first warm visits had slower LCP. See the audit for the expanded sample.
+
+All [12 visual comparisons](performance/final-visual.json) stayed within 1 px of baseline geometry. The five browser suites in README passed. Nine widths reached eight cards. The static comparison verified all 45 inclusions and unchanged metadata, original PNGs, sitemaps, robots and worker. Separate [decode and delayed font checks](performance/final-assets.json) logged one hero background request and 41 decoded images at every width, with stable hero heights during font swap. TypeScript and Astro diagnostics passed. `npm audit --json` returned four moderate entries, zero high or critical.
+
+**Next action** — Complete the additional paired cache measurements, record the combined medians, limitations and owner decisions in the audit and update the implementation plan. Do not start Phase 5.
