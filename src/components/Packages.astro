@@ -117,6 +117,7 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     grid-column: 1 / -1;
   }
 
+  /* Keep inert slides in the sizing calculation so the tallest trip sets the row height. */
   .packages-swiper .swiper-wrapper {
     align-items: stretch;
     height: auto;
@@ -127,12 +128,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     display: flex;
     height: auto;
     overflow: visible;
-  }
-
-  /* Swiper sets widths. Only visible slides contribute to the flex row's height.
-     Reflow from fonts, zoom or a wrapping total requires no JS measurement. */
-  .packages-swiper .swiper-slide[inert] {
-    contain: size;
   }
 
   .packages-swiper:not(.swiper-initialized) .swiper-wrapper,
