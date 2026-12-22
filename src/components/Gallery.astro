@@ -1,4 +1,5 @@
 ---
+import "../styles/disclosures.css";
 import { Image } from "astro:assets";
 import starfish from "../../public/img/stiker/bintanglaut.png";
 import title from "../../public/img/title/PNGGALLERY.png";
@@ -87,6 +88,12 @@ const label = `View All ${gallery.length} Photos`;
     // The native disclosure and direct photo links also work without scripts.
     more.querySelector("summary")!.hidden = true;
     actions.hidden = false;
+    // The toggle can move above the viewport as the photo grid collapses.
+    more.addEventListener("transitionend", event => {
+      if (event.propertyName === "height" && !more.open && document.activeElement === toggle) {
+        toggle.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    });
     toggle.addEventListener("click", () => {
       more.open = !more.open;
       toggle.setAttribute("aria-expanded", String(more.open));
@@ -180,7 +187,6 @@ const label = `View All ${gallery.length} Photos`;
     }
   }
 
-  details:not([open]) > :global(.gallery-grid) { display: none; }
   .gallery-actions, summary {
     margin-top: var(--space-6);
     text-align: center;

@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion: no-preference) {
+  #gallery-toggle svg, #packages summary::after {
+    transition: transform 280ms ease-out;
+  }
+
+  #gallery-toggle[aria-expanded="true"] svg, #packages details[open] summary::after {
+    transition-duration: 320ms;
+  }
+
+  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+    :is(#gallery-more, #packages details)::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      overflow-y: clip;
+      opacity: 0.7;
+      /* Keep native details content rendered until the closing transition finishes. */
+      transition: height 280ms ease-out, opacity 280ms ease-out,
+        content-visibility 280ms allow-discrete;
+    }
+
+    :is(#gallery-more, #packages details)[open]::details-content {
+      height: auto;
+      opacity: 1;
+      transition-duration: 320ms;
+    }
+  }
+}
