@@ -11,11 +11,10 @@
   --color-body: #4b5563;
   --color-muted: #606775;
   --color-focus: #153952;
-  --gradient-brand: linear-gradient(
-    135deg,
-    #b14b0b,
-    #a64710
-  );
+  --coastal-tint: 233 154 77;
+  --gradient-brand: linear-gradient(175deg, #ffbf7e, #ef9e50 55%, #e99142);
+  --surface-coastal: linear-gradient(145deg, #fff, #fff8ee);
+  --shadow-coastal: inset 0 1px white, 0 1px 3px #67412014, 0 7px 14px -7px #67412038;
 
   /* Type */
   --font-body: "Poppins", sans-serif;
@@ -42,6 +41,8 @@
   --space-12: 48px;
   --space-15: 60px;
   --space-20: 80px;
+  --section-space: var(--space-15);
+  --heading-gap: var(--space-6);
   --page-width: 1200px;
   --page-gutter: var(--space-6);
   --header-height: 80px;
@@ -73,6 +74,14 @@
 @media (max-width: 768px) {
   :root {
     --page-gutter: var(--space-5);
+    --section-space: var(--space-10);
+    --heading-gap: var(--space-5);
     --header-height: 75px;
+  }
+}
+
+@media (width < 768px) {
+  :root {
+    --page-gutter: var(--space-4);
   }
 }

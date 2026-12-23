@@ -41,12 +41,12 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
         </div>
       </div>
       <div class="trip-controls" hidden>
-        <button type="button" class="prev-btn" aria-label="Previous package" aria-controls="available-trips">
+        <button type="button" class="round-control prev-btn" aria-label="Previous package" aria-controls="available-trips">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
         </button>
         <span class="trip-position" role="status"></span>
         <span class="track" aria-hidden="true"><span></span></span>
-        <button type="button" class="next-btn" aria-label="Next package" aria-controls="available-trips">
+        <button type="button" class="round-control next-btn" aria-label="Next package" aria-controls="available-trips">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
         </button>
       </div>
@@ -79,7 +79,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
   .container {
     --gap: var(--space-5);
     --columns: 1;
-    padding-inline: var(--space-4);
     overflow: visible;
   }
 
@@ -166,41 +165,8 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     border-radius: inherit;
   }
 
-  button {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid #fff;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(140deg, white, #fff1dc99);
-    box-shadow: inset 0 -2px 4px #b2692e1f, 0 3px 9px #77451624;
-    color: #843f11;
-    cursor: pointer;
-  }
-
-  button:enabled:hover {
-    background: linear-gradient(140deg, #fffdf7, #ffc587);
-  }
-
-  button:enabled:active, summary:active {
+  summary:active {
     filter: brightness(0.94);
-  }
-
-  button:disabled {
-    color: #766e65;
-    background: #fffdf780;
-    box-shadow: none;
-    cursor: default;
-  }
-
-  button svg {
-    width: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   details {
@@ -276,7 +242,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
   @media (min-width: 768px) {
     .container {
       --columns: 2;
-      padding-inline: var(--page-gutter);
     }
 
     .trips {

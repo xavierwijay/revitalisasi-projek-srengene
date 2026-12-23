@@ -57,8 +57,8 @@ import { navigation } from "../data/navigation";
 <dialog lang="en" class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
   <div class="mobile-menu-header">
     <h2 class="mobile-menu-title" id="menuTitle">Menu</h2>
-    <button class="close-menu" id="closeMenu" aria-label="Close menu">
-      &times;
+    <button class="close-menu round-control" id="closeMenu" aria-label="Close menu">
+      <svg class="line-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
     </button>
   </div>
 
@@ -226,7 +226,7 @@ import { navigation } from "../data/navigation";
   .header-container {
     max-width: var(--width);
     margin-inline: auto;
-    padding-inline: var(--page-gutter);
+    padding-inline: max(var(--space-5), var(--page-gutter));
     gap: min(6vw, 72px);
     display: flex;
     justify-content: space-between;
@@ -328,7 +328,7 @@ import { navigation } from "../data/navigation";
   }
 
   .mobile-menu::backdrop {
-    background: rgba(0, 0, 0, 0.3);
+    background: rgb(21 57 82 / 32%);
     backdrop-filter: blur(2px);
   }
 
@@ -338,8 +338,12 @@ import { navigation } from "../data/navigation";
     bottom: calc(var(--inset) + env(safe-area-inset-bottom));
     left: auto;
     width: min(320px, 90vw);
-    height: auto;
-    max-height: none;
+    height: fit-content;
+    max-height: calc(100vh - 2 * var(--inset));
+    max-height: calc(100dvh - 2 * var(--inset) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    background-image: linear-gradient(145deg, #ffffffde, #fff1dc80);
+    border: 1px solid #ffffffed;
+    box-shadow: var(--shadow-coastal);
     margin: 0;
     border-radius: var(--radius-card);
     color: var(--color-ink);
@@ -365,115 +369,56 @@ import { navigation } from "../data/navigation";
   }
 
   .mobile-menu-header {
-    position: relative;
-    padding: var(--space-6) var(--space-6) var(--space-5);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(237, 154, 85, 0.15);
-    background: linear-gradient(135deg, rgba(237, 154, 85, 0.05), rgba(237, 154, 85, 0.02));
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4) var(--space-2) var(--space-6);
   }
 
   .mobile-menu-title {
-    font-size: 1.4rem;
-    font-weight: var(--weight-bold);
+    font-size: var(--text-xl);
     color: var(--color-brand-ink);
-    letter-spacing: -0.5px;
   }
 
   .mobile-menu-nav {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 0;
-    flex: 1;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    min-height: 60px;
-    overscroll-behavior: contain;
-    overflow-y: auto;
-  }
-  .mobile-menu-footer {
-    padding: var(--space-5) var(--space-6);
-    text-align: center;
-    border-top: 1px solid rgba(237, 154, 85, 0.1);
-    background: linear-gradient(135deg, rgba(237, 154, 85, 0.02), rgba(237, 154, 85, 0.05));
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    margin-top: auto;
-    flex-shrink: 0;
-    width: 100%;
-    min-height: 60px;
-    overflow-wrap: anywhere;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    bottom: 0;
+    padding: 0 var(--space-3);
   }
 
-  .mobile-menu-footer p {
+  .mobile-menu-footer {
+    padding: var(--space-4);
+    text-align: center;
     font-size: var(--text-xs);
     color: var(--color-body);
-    margin: 0;
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.3px;
+    overflow-wrap: anywhere;
   }
 
   .mobile-link {
-    font-size: var(--text-lg);
-    font-weight: var(--weight-semibold);
-    color: var(--color-ink);
-    text-decoration: none;
-    padding: var(--space-5) var(--space-6);
-    width: 100%;
-    text-align: left;
-    border-radius: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    border: none;
-    border-bottom: 1px solid rgba(237, 154, 85, 0.1);
-    background: transparent;
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
     min-height: 60px;
+    border-top: 1px solid #b2692e30;
+    color: var(--color-brand-ink);
+  }
+
+  .mobile-link::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+  }
+
+  .mobile-link:hover, .mobile-link:active {
+    background: #ed9a551a;
   }
 
   .mobile-menu :focus-visible {
     outline-offset: -4px;
   }
 
-  .mobile-link:hover {
-    background: rgba(237, 154, 85, 0.08);
-    color: var(--color-brand-ink);
-    transform: translateX(0);
-    border-bottom-color: rgba(237, 154, 85, 0.3);
-    padding-left: 28px;
-  }
-
-  .close-menu {
-    background: rgba(237, 154, 85, 0.1);
-    border: 2px solid rgba(237, 154, 85, 0.2);
-    font-size: 1.4rem;
-    color: var(--color-brand-ink);
-    cursor: pointer;
-    padding: var(--space-2);
-    border-radius: var(--radius-md);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    font-weight: bold;
-  }
-
-  .close-menu:hover {
-    background: var(--color-brand);
-    color: var(--color-ink);
-    transform: rotate(90deg) scale(1.1);
-    box-shadow: var(--shadow-brand);
-  }
   .mobile-menu-btn {
     display: none;
     appearance: none;
@@ -582,14 +527,9 @@ import { navigation } from "../data/navigation";
       transform: scale(0.98);
     }
   }
-  @media (max-width: 768px) and (orientation: landscape) {
-    .mobile-menu {
-      gap: var(--space-5);
-    }
-
+  @media (max-height: 520px) {
     .mobile-link {
-      font-size: 1.2rem;
-      padding: var(--space-3) var(--space-6);
+      min-height: 48px;
     }
   }
 </style>

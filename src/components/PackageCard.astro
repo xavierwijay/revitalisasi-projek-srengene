@@ -43,7 +43,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
   <ul class="pkg-features" lang={trip.status === "custom" ? "en" : "id"}>
     {trip.features.map(({ icon, text }) => (
       <li>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24">
           <use href={`#trip-icon-${packageIcons[icon][0]}`} />
         </svg>
         <span class="text">{text}</span>
@@ -55,7 +55,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     <div class="pkg-footer">
       <p>{trip.description}</p>
       <a
-        class="intensive-btn"
+        class="intensive-btn btn-primary"
         href={`${whatsapp}?text=${encodeURIComponent(trip.inquiry)}`}
         target="_blank"
         rel="noopener"
@@ -76,7 +76,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
         </div>
       </div>
       <a
-        class="book-btn"
+        class="book-btn btn-primary"
         href={bookingURL(trip.name, 1, trip.price)}
         aria-label={`Book Now – ${trip.name}`}
         target="_blank"
@@ -89,7 +89,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
 <style>
   .pkg-card {
     --accent: #8b410e;
-    --tint: 233 154 77;
+    --tint: var(--coastal-tint);
     --frost: #fffdf7;
     --rule: linear-gradient(90deg, rgb(var(--tint) / 55%), rgb(var(--tint) / 8%));
     background:
@@ -215,11 +215,6 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     background: rgb(var(--tint) / 12%);
     box-shadow: 0 0 0 3px rgb(var(--tint) / 12%);
     color: var(--accent);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .pkg-footer {
@@ -292,18 +287,8 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     color: var(--color-ink);
   }
 
-  a {
+  .btn-primary {
     display: block;
-    text-align: center;
-    text-decoration: none;
-    font-size: var(--text-body);
-    font-weight: var(--weight-semibold);
-    border-radius: var(--radius-md);
-    background: linear-gradient(175deg, #ffbf7e, #ef9e50 55%, #e99142);
-    box-shadow: inset 0 2px 1px #ffffff80, inset 0 -1px 2px #76360747,
-      0 4px 9px -3px rgb(var(--tint) / 52%);
-    color: #281b10;
-    padding: var(--space-3);
   }
 
   .intensive-btn {
@@ -311,17 +296,12 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     color: var(--color-surface);
   }
 
-  a, button {
+  button {
     transition: filter 150ms ease;
   }
 
-  button:enabled:active, a:active {
+  button:enabled:active {
     filter: brightness(0.93);
-  }
-
-  a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   @media (max-width: 767px) {

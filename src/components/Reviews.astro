@@ -58,11 +58,11 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
       </div>
       
       <!-- Custom Navigation Buttons -->
-      <button class="nav-btn prev-btn" aria-label="Previous review">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
+      <button class="nav-btn prev-btn round-control" aria-label="Previous review">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
       </button>
-      <button class="nav-btn next-btn" aria-label="Next review">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" /></svg>
+      <button class="nav-btn next-btn round-control" aria-label="Next review">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
       </button>
     </div>
 
@@ -80,7 +80,6 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
 <style>
   .reviews {
     position: relative;
-    padding: var(--space-20) 0;
     overflow: hidden;
     background: linear-gradient(
       135deg,
@@ -97,16 +96,14 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
 
   .reviews-slider-wrapper {
     position: relative;
-    max-width: var(--page-width);
-    margin: var(--space-10) auto;
+    margin-bottom: var(--space-4);
     padding: 0 50px; /* Space for buttons */
   }
 
   .reviews-swiper {
     margin: 0;
-    max-width: var(--page-width);
     width: 100%;
-    padding: var(--space-5) 10px var(--space-10); /* Space for shadow */
+    padding: var(--space-3) 0; /* Space for shadow */
   }
 
   .reviews-swiper .swiper-wrapper {
@@ -114,7 +111,8 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   .swiper-slide {
-    padding: 0 10px;
+    padding: 0;
+    overflow: visible;
     height: auto;
     display: flex;
     box-sizing: border-box;
@@ -123,24 +121,16 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   .review-card {
     position: relative;
     overflow: hidden;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    padding: 30px;
+    background: var(--surface-coastal);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
     width: 100%;
     height: 100%;
     min-height: 320px;
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-card); /* Soft professional shadow */
-    transition:
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
-    border: 1px solid rgba(0, 0, 0, 0.03);
-  }
-
-  .review-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-coastal);
+    border: 1px solid white;
   }
 
   .card-header {
@@ -151,13 +141,13 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   .reviewer-avatar {
-    font-size: min(1rem, 24px);
+    font-size: var(--text-body);
     flex-shrink: 0;
     width: 50px;
     height: 50px;
     border-radius: 50%;
     overflow: hidden;
-    background: #f0f0f0;
+    background: var(--color-ivory);
     display: grid;
     place-items: center;
     font-weight: var(--weight-semibold);
@@ -168,14 +158,14 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     overflow-wrap: anywhere;
     font-size: var(--text-lg);
     font-weight: var(--weight-bold);
-    color: #333;
+    color: var(--color-ink);
     margin: 0;
     line-height: 1.2;
   }
 
   .review-body {
     flex-grow: 1;
-    margin-bottom: 25px;
+    margin-bottom: var(--space-6);
   }
 
   .review-body button {
@@ -199,10 +189,9 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   .review-body p {
     white-space: pre-line;
     overflow-wrap: anywhere;
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.6;
-    color: #555;
-    font-style: italic;
+    color: var(--color-body);
     margin: 0;
   }
 
@@ -247,25 +236,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--color-surface);
-    border: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    cursor: pointer;
     z-index: var(--layer-controls);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-brand-ink);
-    transition: all 0.2s ease;
-  }
-
-  .nav-btn:hover {
-    background: var(--color-brand-ink);
-    color: var(--color-surface);
-    transform: translateY(-50%) scale(1.1);
   }
 
   .prev-btn {
@@ -275,16 +246,12 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     right: 0;
   }
 
-  .nav-btn svg {
-    width: 20px;
-    height: 20px;
-  }
-
   .review-motion {
     display: block;
     min-height: 44px;
     margin: 0 auto;
     padding: 0 var(--space-4);
+    font: var(--weight-medium) var(--text-sm) var(--font-body);
     border: 1px solid var(--color-brand);
     border-radius: 22px;
     background: var(--color-surface);
@@ -298,10 +265,8 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
 
   /* CTA */
   .review-cta {
-    margin-bottom: var(--space-10);
-    padding: var(--space-5) 0;
     text-align: center;
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .cta-button {
@@ -309,7 +274,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     color: var(--color-body);
     text-decoration: underline;
     font-weight: var(--weight-medium);
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     transition: color 0.2s;
   }
 
@@ -318,29 +283,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   /* Responsive */
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .review-card {
-      max-width: 350px;
-      margin: 0 auto;
-    }
-    .reviewer-avatar {
-      border: 2px solid rgba(237, 154, 85, 0.2);
-      box-shadow: 0 2px 8px rgba(237, 154, 85, 0.15);
-    }
-  }
-  @media (max-width: 1024px) {
-    .reviews-slider-wrapper {
-      padding: 0 var(--space-10);
-    }
-  }
   @media (max-width: 768px) {
-    .review-cta {
-      margin-bottom: 30px;
-      padding: 15px 0;
-    }
-    .review-card:active {
-      transform: scale(0.98);
-    }
     .reviews-slider-wrapper {
       padding: 0;
     }
@@ -357,7 +300,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
       right: -12px;
     }
     .reviews-swiper {
-      padding: 10px var(--space-5) var(--space-10);
+      padding-inline: var(--space-5);
     }
     .reviews {
       overflow: visible;

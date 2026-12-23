@@ -110,28 +110,8 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
     z-index: 3;
   }
   .hero-cta .btn {
-    font-size: 18px;
-    font-weight: var(--weight-bold);
-    padding: 18px var(--space-15);
-    min-height: 60px;
-    border-radius: var(--radius-pill);
-    transition: all 0.2s ease-out;
-    position: relative;
-    overflow: hidden;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    z-index: var(--layer-controls);
-  }
-
-  .hero-cta .btn:hover {
-    transform: translateY(-3px);
-    padding: 18px var(--space-15);
-    min-height: 60px;
-  }
-
-  .hero-cta .btn:active {
-    transform: translateY(-1px);
-    padding: 18px var(--space-15);
+    contain: layout;
+    width: 224px;
     min-height: 60px;
   }
 
@@ -203,26 +183,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
     }
 
     .hero-cta .btn {
-      font-size: 18px;
-      font-weight: var(--weight-bold);
-      padding: 18px 55px;
-      min-height: 60px;
-      border-radius: var(--radius-pill);
-      transition: all 0.25s ease-out;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .hero-cta .btn:hover {
-      transform: translateY(-3px);
-      padding: 18px 55px;
-      min-height: 60px;
-    }
-
-    .hero-cta .btn:active {
-      transform: translateY(-1px);
-      padding: 18px 55px;
-      min-height: 60px;
+      width: 214px;
     }
     .hero::before {
       background: linear-gradient(135deg, rgba(237, 154, 85, 0.15), rgba(0, 0, 0, 0.3));
@@ -293,21 +254,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       margin-top: var(--space-10);
     }
     .hero-cta .btn {
-      font-size: 16px;
-      padding: var(--space-4) var(--space-10);
-      min-height: 52px;
-      transition: all 0.15s ease-out;
-    }
-
-    .hero-cta .btn:hover {
-      transform: translateY(-2px);
-      padding: var(--space-4) var(--space-10);
-      min-height: 52px;
-    }
-
-    .hero-cta .btn:active {
-      transform: translateY(0px);
-      padding: var(--space-4) var(--space-10);
+      width: 180px;
       min-height: 52px;
     }
   }
