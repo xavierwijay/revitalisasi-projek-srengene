@@ -69,10 +69,7 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
   }
 
   .packages-section {
-    background:
-      radial-gradient(ellipse at 12% 48%, #e99a4d38, transparent 55%),
-      radial-gradient(ellipse at 94% 56%, #c0d9d380, transparent 51%),
-      linear-gradient(transparent, #f4eee3 55%, transparent);
+    background: var(--ambient-sand), var(--ambient-mist);
   }
 
   .container {
@@ -107,7 +104,9 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
   }
 
   .packages-swiper {
-    /* Allow shadow space within the gap between slides. */
+    /* Reserve vertical shadow room without changing grid spacing or revealing adjacent slides. */
+    padding-block: var(--space-6);
+    margin-block: calc(-1 * var(--space-6));
     overflow: clip;
     overflow-clip-margin: 10px;
     width: 100%;

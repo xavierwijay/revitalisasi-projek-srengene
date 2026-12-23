@@ -168,7 +168,7 @@ const highlights = [
 
   .about {
     padding-top: var(--section-space);
-    background: transparent;
+    background: var(--ambient-mist);
     overflow-x: clip;
     position: relative;
   }
@@ -266,12 +266,6 @@ const highlights = [
   .swiper-pagination-container .about-pagination {
     position: static;
     width: min(50%, 200px);
-  }
-
-  @media (max-width: 768px) {
-    .about {
-      background: linear-gradient(135deg, var(--color-cool), #e5e7eb);
-    }
   }
 
   /* Keep the artwork above the lettering when there is no room beside it. */

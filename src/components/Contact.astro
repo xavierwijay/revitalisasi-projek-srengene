@@ -128,24 +128,13 @@ import { address, businessName, localityLine, mapsListing, email, instagram, ins
 </script>
 
 <style>
-  .contact::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 100px;
-    background: linear-gradient(to bottom, rgba(237, 154, 85, 0.05), transparent);
-    z-index: var(--layer-overlay);
-  }
-
   .contact .container {
     position: relative;
     z-index: var(--layer-content);
   }
 
   .contact {
-    background: transparent;
+    background: var(--ambient-mist);
     position: relative;
     overflow: hidden;
   }

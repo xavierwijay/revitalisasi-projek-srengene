@@ -80,6 +80,11 @@ h6 {
   transition: filter 150ms ease;
 }
 
+.hero .btn-primary,
+#gallery-toggle {
+  border-radius: 9999px;
+}
+
 .btn-primary:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -129,6 +134,10 @@ h6 {
   background: #fffdf780;
   box-shadow: none;
   cursor: default;
+}
+
+main {
+  background: var(--surface-shore);
 }
 
 .section {

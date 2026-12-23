@@ -13,6 +13,9 @@
   --color-focus: #153952;
   --coastal-tint: 233 154 77;
   --gradient-brand: linear-gradient(175deg, #ffbf7e, #ef9e50 55%, #e99142);
+  --surface-shore: #fffaf2;
+  --ambient-mist: radial-gradient(ellipse 75% 48% at 90% 50%, #c0d9d34d, transparent);
+  --ambient-sand: radial-gradient(ellipse 80% 48% at 10% 50%, #e99a4d24, transparent);
   --surface-coastal: linear-gradient(145deg, #fff, #fff8ee);
   --shadow-coastal: inset 0 1px white, 0 1px 3px #67412014, 0 7px 14px -7px #67412038;
 
