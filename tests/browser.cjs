@@ -4,6 +4,9 @@ const { readFile } = require('node:fs/promises');
 const { createServer } = require('node:http');
 const { extname } = require('node:path');
 const { chromium } = require('playwright');
+const siteHeaders = Object.fromEntries(require('../vercel.json').headers
+  .filter(rule => rule.source === '/:path*' && !rule.has && !rule.missing)
+  .flatMap(rule => rule.headers.map(({ key, value }) => [key, value])));
 
 module.exports = async function check(run) {
   const errors = [];
@@ -14,7 +17,7 @@ module.exports = async function check(run) {
     const file = path === '/' ? '/index.html' : path;
     try {
       const data = fixtures.get(file) ?? await readFile('dist' + file);
-      res.writeHead(200, { 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
+      res.writeHead(200, { ...siteHeaders, 'Content-Type': types[extname(file)] || 'text/plain', 'Cache-Control': 'no-store' });
       res.end(data);
     } catch {
       errors.push('Missing ' + path);

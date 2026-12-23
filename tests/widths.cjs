@@ -52,7 +52,12 @@ check(async ({ context }) => {
         const first = step + 1;
         const last = step + count;
         const range = count === 1 ? first : first + '–' + last;
-        const area = slider.getBoundingClientRect();
+        // The outer clip box includes the approved shadow gutters (7ca5e71).
+        const clip = slider.getBoundingClientRect();
+        const area = slider.querySelector('.swiper-wrapper').getBoundingClientRect();
+        if (Math.abs(area.top - clip.top - 24) > 1 || Math.abs(clip.bottom - area.bottom - 24) > 1) {
+          mismatches.push('shadow clearance ' + step);
+        }
         const nav = q('.trip-controls').getBoundingClientRect();
         const fill = q('.track span').getBoundingClientRect().width / q('.track').getBoundingClientRect().width;
         if (visible.length !== count || prev.disabled !== (step === 0) || next.disabled !== (last === 5) ||

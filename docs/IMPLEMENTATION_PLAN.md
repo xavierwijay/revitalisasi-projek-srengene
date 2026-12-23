@@ -1,8 +1,8 @@
 # Srengenge Surf Trip implementation plan
 
-**Phase 4 review · 22 December 2026 · baseline `b566fc5`**
+**Phase 8 · 23 December 2026 · commercial release blocked**
 
-Phase 4 is complete locally. See the [architecture guide](ARCHITECTURE.md), [performance evidence](TECHNICAL_AUDIT.md#phase-4-results) and [checkpoint log](PHASE_4_PROGRESS.md). Phases 5 and 6 remain proposals. Wait for approval before any Phase 5 work.
+Phases 1–7 and subsequent visual refinements are owner-approved. Design is frozen. [Phase 8 evidence](PHASE_8_PROGRESS.md) records the actual baseline and local checks.
 
 ## Decisions and boundaries
 
@@ -10,7 +10,7 @@ Keep a one-page static Astro 7.5.2 site, existing section order, orange and sand
 
 | Topic | Decision or recommendation | Status |
 |---|---|---|
-| Approval to implement | Phases 2–4 approved for implementation. | Phase 4 awaits review. No deployment. |
+| Approval to implement | Phase 8 local preparation only. | No authorization to publish or change hosting. |
 | Offline use | Retire the worker safely. The current inquiry flow requires connectivity. | Approved and implemented locally. |
 | Calculated totals | Use exact Indonesian rupiah amounts in cards and drafts. ID 5 × 3 is Rp 2.850.000. | Approved and tested. Unit prices unchanged. |
 | Business facts | Owner to confirm basecamp postal region, Maps listing and pin, pickup location versus destination, public name, hours, payments and availability. | Keep discrepancies documented. Do not publish guessed facts, invented review dates or new map coordinates. |
@@ -123,7 +123,13 @@ Use the approved Coastal Liquid Glass package cards as the interface reference. 
 3. Align outer containers and heading rhythm. Review self-hosted Poppins roles and supporting surfaces. Reuse package SVG conventions for functional controls, retain brand marks, refine review cards, carousel controls, contact actions, address, map frame and footer. Limit discretionary changes to documented consistency fixes.
 4. Run the regression checklist against the current catalog and six-photo gallery preview. Compare before/after mobile, tablet and desktop screenshots and bounds. Check equal-height cards, gutters, rendered contrast, disclosure motion, layout shifts, overflow, booking, navigation, gallery and artwork integrity. Record values, exceptions, rationale, checkpoints and gaps in [Phase 7 progress](PHASE_7_PROGRESS.md).
 
-Keep local commits reversible. No new dependencies, framework changes, unnecessary runtime scripts, deployment changes, push, release tag or Phase 8. Owner visual acceptance remains pending.
+Phase 7 and subsequent refinements accepted. Preserve the navbar, backgrounds, typography, spacing, shadows, controls, motion and all original artwork.
+
+## Phase 8 — Production readiness
+
+1. Validate clean installation, build, audits, deployment configuration, hostname-specific indexing, regression tests and lab performance. Local results are in [Phase 8 progress](PHASE_8_PROGRESS.md).
+2. Resolve [release gates and manual checks](PRODUCTION_READINESS.md), especially commercial hosting eligibility. Require owner authorization before publication.
+3. Follow the [migration runbook](DEPLOYMENT_RUNBOOK.md) with the [rollback plan](ROLLBACK_PLAN.md) ready. Keep existing production resources. Search submission requires separate approval.
 
 ## Regression checklist
 
@@ -134,8 +140,8 @@ Repeat these checks at each phase boundary. Run the focused subset during each c
 | Build and dependencies | Check Node/npm against the lockfile, run `npm ls --depth=0`, `npm ls --all`, `npm run build` and `npm audit --json`. Use `npm ci` in a disposable directory for clean-install verification when available. Run any existing automated tests. Compare errors, package paths and audit entries to Phase 1. No forced fix, Astro downgrade or unexplained new findings. |
 | Static output | Serve only `dist/` over localhost. Inspect the page, chunks, references, console and failed requests. Confirm no legacy backup enters the build. Distinguish deliberately blocked third-party requests from application errors. |
 | Navigation | Test logo, menu open/close, overlay, Escape, Tab and Shift+Tab, scroll direction, resize and every header, mobile and footer fragment. The five destinations remain About, Gallery, Packages, Reviews and Contact. SURF NOW reaches Packages. |
-| Packages | Compare order 2, 5, 7, 8, 4, 3, 6, 1 and feature copy against the [audit table](TECHNICAL_AUDIT.md#business-behavior-to-preserve). Test the totals, lower bound and isolation. Parse outgoing URLs locally. Verify recipient, decoded package name, count, punctuation, total and encoding. Custom opens its separate inquiry. Disabled trips cannot book. Never send messages during validation. |
-| Gallery and carousels | Mobile starts with four visible photos, expands to six and returns to four with scroll-back. Desktop displays four intended photos and captions. Check loaded image dimensions. About, Packages and Reviews navigate independently. Check initial, intermediate and final bounds at each width. |
+| Packages | Compare order 5, 8, 9, 10, 4, 2, 7, 3, 6, 1 and feature copy against [booking fixtures](../tests/booking.cjs). Test the totals, lower bound and isolation. Parse outgoing URLs locally. Verify recipient, decoded package name, count, punctuation, total and encoding. Custom opens its separate inquiry. Disabled trips cannot book. Never send messages during validation. |
+| Gallery and carousels | Verify six preview photos, expansion to fifteen, collapse, lightbox and focus return at mobile and desktop widths. Check loaded image dimensions. About, Packages and Reviews navigate independently. Check initial, intermediate and final bounds at each width. |
 | Access and resilience | Run automated scans, keyboard and focus checks, no-JS, reduced motion, font failure, zoom and touch tests. Verify worker migration with returning and clean profiles. Record unavailable devices and assistive technology. |
 | Rendering and SEO | Inspect all nine widths, screenshots, overflow, performance traces, titles, descriptions, social image URLs, canonical, sitemap, robots and parsed structured data. Distinguish observed lab behavior from production measurements. |
 | Git review | Check `git status --short --branch`, `git diff --stat`, `git diff --check`, staged changes and the diff from the preceding checkpoint. Review untracked files explicitly. Commit only the intended changes, then record the hash. |

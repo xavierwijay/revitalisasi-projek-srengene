@@ -68,9 +68,14 @@ check(async ({ context }) => {
     const styles = await page.locator('.hero-cta a, #gallery-toggle, .book-btn').evaluateAll(els =>
       els.map(el => {
         const s = getComputedStyle(el);
-        return [s.backgroundImage, s.color, s.borderRadius, s.boxShadow, s.font].join('|');
+        return [s.backgroundImage, s.color, s.boxShadow, s.font].join('|');
       }));
     assert.equal(new Set(styles).size, 1);
+    // 7ca5e71 made only Hero and Gallery pills. Check both shapes exactly.
+    for (const [selector, radius] of [['.hero-cta a, #gallery-toggle', '9999px'], ['.book-btn', '12px']]) {
+      const radii = await page.locator(selector).evaluateAll(els => els.map(el => getComputedStyle(el).borderRadius));
+      assert.deepEqual([...new Set(radii)], [radius]);
+    }
     if (width !== 390 && width !== 1440) continue;
     for (const selector of ['.hero-cta a', '.book-btn', '#gallery-toggle']) {
       const target = page.locator(selector).first();

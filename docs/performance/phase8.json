@@ -1,0 +1,81 @@
+{
+  "lighthouse": "13.9.1",
+  "runs": [
+    {
+      "formFactor": "mobile",
+      "warm": false,
+      "fcp": 1197,
+      "lcp": 1412,
+      "cls": 0,
+      "tbt": 0,
+      "si": 1693,
+      "element": "main#main > section#hero > div.hero-content > img.hero-title",
+      "requests": 29,
+      "bytes": {
+        "Document": 16849,
+        "Stylesheet": 11976,
+        "Image": 866023,
+        "Script": 28660,
+        "Font": 32200,
+        "Other": 6501
+      }
+    },
+    {
+      "formFactor": "desktop",
+      "warm": false,
+      "fcp": 399,
+      "lcp": 415,
+      "cls": 0,
+      "tbt": 0,
+      "si": 943,
+      "element": "main#main > section#about > div.container > img.sticker",
+      "requests": 33,
+      "bytes": {
+        "Document": 16849,
+        "Stylesheet": 11976,
+        "Image": 983925,
+        "Script": 28660,
+        "Font": 32200,
+        "Other": 6501
+      }
+    },
+    {
+      "formFactor": "mobile",
+      "warm": false,
+      "fcp": 420,
+      "lcp": 420,
+      "cls": 0,
+      "tbt": 0,
+      "si": 1590,
+      "element": "header#header > div.header-container > a.logo-link > img.logo",
+      "requests": 30,
+      "bytes": {
+        "Document": 16849,
+        "Stylesheet": 11976,
+        "Image": 891228,
+        "Script": 28660,
+        "Font": 32200,
+        "Other": 6501
+      }
+    },
+    {
+      "formFactor": "desktop",
+      "warm": false,
+      "fcp": 175,
+      "lcp": 358,
+      "cls": 0,
+      "tbt": 0,
+      "si": 930,
+      "element": "main#main > section#about > div.container > img.sticker",
+      "requests": 33,
+      "bytes": {
+        "Document": 16849,
+        "Stylesheet": 11976,
+        "Image": 983925,
+        "Script": 28660,
+        "Font": 32200,
+        "Other": 6501
+      }
+    }
+  ]
+}
