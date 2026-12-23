@@ -95,16 +95,6 @@ import { navigation } from "../data/navigation";
 
   if (header && burger && menu instanceof HTMLDialogElement && typeof menu.showModal === "function") {
     const mobile = matchMedia("(max-width: 768px)");
-    let lastY = window.scrollY;
-
-    function updateHeader() {
-      const y = Math.max(0, window.scrollY);
-      const down = y > lastY && y > 100;
-      header?.classList.toggle("scrolled", y > 50);
-      header?.classList.toggle("scroll-down", down);
-      header?.classList.toggle("scroll-up", !down);
-      lastY = y;
-    }
 
     burger.addEventListener("click", () => {
       menu.showModal();
@@ -116,7 +106,9 @@ import { navigation } from "../data/navigation";
     });
     menu.querySelector("#closeMenu")?.addEventListener("click", () => menu.close());
     menu.addEventListener("click", event => {
-      if (event.target === menu && event.clientX < menu.getBoundingClientRect().left) {
+      if (event.target !== menu) return;
+      const { left, right, top, bottom } = menu.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
         menu.close();
       }
     });
@@ -133,11 +125,8 @@ import { navigation } from "../data/navigation";
         menu.close();
         header.querySelector<HTMLElement>(".nav-link")?.focus({ preventScroll: true });
       }
-      updateHeader();
     });
     header.classList.add("menu-ready");
-    updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
   }
 </script>
 
@@ -166,22 +155,33 @@ import { navigation } from "../data/navigation";
     padding: var(--space-4) 50px;
     min-height: 52px;
   }
-  .header {
+
+  .header,
+  .mobile-menu {
+    --inset: clamp(24px, 3vw, 40px);
+    --blur: 18px;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: var(--layer-header);
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(15px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    transition: var(--transition);
+    top: calc(var(--space-4) + env(safe-area-inset-top));
+    right: calc(var(--inset) + env(safe-area-inset-right));
+    background: var(--color-paper);
+    border: 1px solid rgb(255 255 255 / 85%);
+    box-shadow: 0 8px 28px rgb(57 43 27 / 12%), 0 2px 6px rgb(57 43 27 / 6%);
   }
 
-  .header.scrolled {
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .header,
+    .mobile-menu {
+      background: rgb(255 250 240 / 90%);
+      -webkit-backdrop-filter: blur(var(--blur));
+      backdrop-filter: blur(var(--blur));
+    }
+  }
+
+  .header {
+    left: calc(var(--inset) + env(safe-area-inset-left));
+    z-index: calc(var(--layer-art-front) + 1);
+    border-radius: var(--radius-pill);
+    height: calc(var(--header-height) - var(--space-2));
   }
 
   .header-container {
@@ -191,7 +191,7 @@ import { navigation } from "../data/navigation";
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: var(--header-height);
+    height: 100%;
     position: relative;
   }
 
@@ -296,17 +296,14 @@ import { navigation } from "../data/navigation";
   }
 
   .mobile-menu {
-    position: fixed;
-    inset: 0 0 0 auto;
+    bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+    left: auto;
     width: min(320px, 90vw);
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: auto;
+    max-height: none;
     margin: 0;
-    border: 0;
+    border-radius: var(--radius-card);
     color: var(--color-ink);
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.1);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -471,7 +468,25 @@ import { navigation } from "../data/navigation";
       width: min(280px, 90vw);
     }
   }
+  @media (min-width: 769px) and (max-width: 900px) {
+    .nav-menu {
+      gap: var(--space-4);
+    }
+
+    .btn-outline,
+    .btn-outline:hover {
+      padding-inline: var(--space-5);
+    }
+  }
+
   @media (max-width: 768px) {
+    .header,
+    .mobile-menu {
+      --inset: var(--space-3);
+      --blur: 14px;
+      top: calc(var(--inset) + env(safe-area-inset-top));
+    }
+
     .nav-menu {
       display: none;
     }
@@ -494,71 +509,6 @@ import { navigation } from "../data/navigation";
 
     .logo {
       height: 45px;
-    }
-    .header.menu-ready.scrolled {
-      background: transparent;
-      border-bottom: none;
-      box-shadow: none;
-      pointer-events: none;
-      height: 0;
-      backdrop-filter: none;
-      transition: background 0.3s ease;
-    }
-
-    .header.menu-ready.scrolled .logo-link {
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-20px);
-      transition: all 0.3s ease;
-    }
-    .header.menu-ready.scrolled .mobile-menu-btn {
-      opacity: 0;
-      transform: scale(0.8) translateY(-10px);
-      pointer-events: none;
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .header.menu-ready.scroll-down .mobile-menu-btn {
-      opacity: 0;
-      transform: scale(0.8) translateY(-20px);
-      pointer-events: none;
-    }
-    .header.menu-ready.scrolled.scroll-up .mobile-menu-btn,
-    .header.menu-ready.scrolled .mobile-menu-btn:focus-visible {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-      pointer-events: auto;
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--color-brand);
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      box-shadow: 0 8px 24px rgba(237, 154, 85, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--color-surface);
-      z-index: var(--layer-floating);
-      padding: 0;
-    }
-    .header.menu-ready.scrolled .hamburger {
-      width: 24px;
-      height: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .header.menu-ready.scrolled .hamburger span {
-      background-color: var(--color-surface);
-      width: 20px;
-      height: 2px;
-      border-radius: 2px;
-      transition: all 0.3s ease;
-      display: block;
     }
   }
   @media (hover: none) and (pointer: coarse) {

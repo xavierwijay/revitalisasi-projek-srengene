@@ -9,14 +9,33 @@ check(async ({ context }) => {
   const menu = page.locator('#mobileMenu');
   const focus = () => page.evaluate(() => document.activeElement.id);
   const locked = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
-  await page.evaluate(() => scrollTo(0, 1200));
-  await page.waitForFunction(() => document.querySelector('#header').classList.contains('scroll-down'));
-  await page.evaluate(() => scrollTo(0, 700));
-  await page.waitForFunction(() => document.querySelector('#header').classList.contains('scroll-up'));
-  assert.equal(Math.round((await burger.boundingBox()).y), 20);
+  const header = page.locator('#header');
+  const initial = await header.boundingBox();
+  const button = await burger.boundingBox();
+  assert.equal(initial.y, 12);
+  assert.equal(initial.x, 12);
+  assert.equal(initial.width, 390 - 24);
+  for (const y of [1200, 700]) {
+    await page.evaluate(y => scrollTo(0, y), y);
+    await page.waitForFunction(y => scrollY === y, y);
+    assert.deepEqual(await header.boundingBox(), initial);
+    assert.deepEqual(await burger.boundingBox(), button);
+    assert.ok(await page.locator('.logo-link').isVisible());
+    await burger.click({ trial: true });
+  }
+  async function checkAnchor(id) {
+    const target = await page.locator('#' + id).boundingBox();
+    const bar = await header.boundingBox();
+    assert.ok(target.y >= bar.y + bar.height && target.y < page.viewportSize().height, id);
+  }
   await burger.focus();
   await page.keyboard.press('Enter');
   assert.equal(await focus(), 'closeMenu');
+  await menu.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  const panel = await menu.boundingBox();
+  assert.equal(panel.y, initial.y);
+  assert.equal(panel.x + panel.width, initial.x + initial.width);
+  assert.ok(panel.y + panel.height <= 844 - 12);
   assert.equal(await locked(), true);
   for (let i = 0; i < 5; i++) {
     await page.keyboard.press('Tab');
@@ -36,6 +55,7 @@ check(async ({ context }) => {
   await page.locator('#mobileMenu a[href="#gallery"]').click();
   await page.waitForURL('**/#gallery');
   assert.equal(await focus(), 'gallery');
+  await checkAnchor('gallery');
   assert.equal(await locked(), false);
   await page.evaluate(() => scrollTo(0, 0));
   await burger.click();
@@ -43,10 +63,11 @@ check(async ({ context }) => {
   await menu.waitFor({ state: 'hidden' });
   assert.equal(await locked(), false);
   await page.evaluate(() => scrollTo(0, 1200));
-  assert.equal((await page.locator('#header').boundingBox()).y, 0);
+  assert.equal((await header.boundingBox()).y, 16);
   for (const id of ['about', 'gallery', 'packages', 'review', 'contact']) {
     await page.locator('.nav-menu a[href="#' + id + '"]').click();
     await page.waitForURL('**/#' + id);
+    await checkAnchor(id);
   }
   await ctx.close();
   console.log('OK mobile dialog, keyboard, lock, scroll, resize and desktop anchors');
