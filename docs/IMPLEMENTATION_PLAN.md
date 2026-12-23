@@ -114,6 +114,17 @@ The recovered checkout already had the first two commits. The resumed session fi
 
 **Rollback** — Keep metadata, identity and accessibility changes separate. Revert only the affected change and retain the last verified business data.
 
+## Phase 7 — Mobile drawer and site-wide design system
+
+Use the approved Coastal Liquid Glass package cards as the interface reference. Preserve the 17 artworks, established compositions, compact navbar, navigation structure, package geometry, business content, destinations and prior technical work.
+
+1. Measure Header, Hero, About, Gallery, Packages, Reviews, Contact and Footer before editing. Compare rendered edges and spacing with the Packages rail, considering 1200px, 32/24/16px gutters and 65–75 character prose. Preserve full-bleed photography, narrow copy and intentional artwork overhangs.
+2. Refine the native mobile drawer with the package material, keeping keyboard, backdrop, anchor, fallback, reduced motion, short-screen and safe-area behavior. Share Book Now styling with Surf Now and both gallery states. Retain teal inquiry, chevron, focus and independent handlers.
+3. Align outer containers and heading rhythm. Review self-hosted Poppins roles and supporting surfaces. Reuse package SVG conventions for functional controls, retain brand marks, refine review cards, carousel controls, contact actions, address, map frame and footer. Limit discretionary changes to documented consistency fixes.
+4. Run the regression checklist against the current catalog and six-photo gallery preview. Compare before/after mobile, tablet and desktop screenshots and bounds. Check equal-height cards, gutters, rendered contrast, disclosure motion, layout shifts, overflow, booking, navigation, gallery and artwork integrity. Record values, exceptions, rationale, checkpoints and gaps in [Phase 7 progress](PHASE_7_PROGRESS.md).
+
+Keep local commits reversible. No new dependencies, framework changes, unnecessary runtime scripts, deployment changes, push, release tag or Phase 8. Owner visual acceptance remains pending.
+
 ## Regression checklist
 
 Repeat these checks at each phase boundary. Run the focused subset during each checkpoint. A build alone does not validate customer journeys.
