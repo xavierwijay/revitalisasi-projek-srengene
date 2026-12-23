@@ -78,6 +78,13 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
 </section>
 
 <style>
+  /* The 100px lettering image includes 16px of clear space above the ink. */
+  @media (width > 768px) {
+    .reviews {
+      padding-top: calc(var(--section-gap) / 2 - var(--space-4));
+    }
+  }
+
   .reviews {
     position: relative;
     overflow: hidden;

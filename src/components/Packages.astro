@@ -73,7 +73,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
       radial-gradient(ellipse at 12% 48%, #e99a4d38, transparent 55%),
       radial-gradient(ellipse at 94% 56%, #c0d9d380, transparent 51%),
       linear-gradient(transparent, #f4eee3 55%, transparent);
-    padding-block: var(--space-8) var(--space-10);
   }
 
   .container {
@@ -230,10 +229,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
   }
 
   @media (max-width: 768px) {
-    .packages-section {
-      padding-top: var(--space-5);
-    }
-
     .section-art {
       height: 81px;
     }
@@ -261,10 +256,6 @@ const unavailable = packages.filter(trip => trip.status === "unavailable");
     .container {
       --columns: 3;
       --gap: var(--space-6);
-    }
-
-    .packages-section {
-      padding-top: var(--space-4);
     }
 
     .trips {

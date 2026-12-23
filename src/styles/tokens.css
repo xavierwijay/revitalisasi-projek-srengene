@@ -42,6 +42,7 @@
   --space-15: 60px;
   --space-20: 80px;
   --section-space: var(--space-15);
+  --section-gap: var(--space-20);
   --heading-gap: var(--space-6);
   --page-width: 1200px;
   --page-gutter: var(--space-6);
@@ -80,8 +81,15 @@
   }
 }
 
+@media (width < 1024px) {
+  :root {
+    --section-gap: 64px;
+  }
+}
+
 @media (width < 768px) {
   :root {
+    --section-gap: var(--space-12);
     --page-gutter: var(--space-4);
   }
 }

@@ -132,9 +132,14 @@ h6 {
 }
 
 .section {
-  padding: var(--section-space) 0;
+  padding: calc(var(--section-gap) / 2) 0;
   position: relative;
   margin: 0;
+}
+
+/* The full-bleed footer starts at the section edge. */
+.section:last-of-type {
+  padding-bottom: var(--section-gap);
 }
 
 .container {

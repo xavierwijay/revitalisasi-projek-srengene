@@ -92,7 +92,6 @@ const highlights = [
           {highlights.map(({ title, description, alt, image }, index) => (
             <div class="swiper-slide">
               <article class="about-card">
-                <span class="card-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <div class="card-image-wrapper">
                   <Image src={image} quality={86} alt={alt} class="card-image" loading="lazy" />
                 </div>
@@ -168,6 +167,7 @@ const highlights = [
   }
 
   .about {
+    padding-top: var(--section-space);
     background: transparent;
     overflow-x: clip;
     position: relative;
@@ -178,80 +178,66 @@ const highlights = [
   }
 
   .about-swiper {
-    padding: 0 var(--space-1) var(--space-6); /* Safety padding for shadows */
+    /* Clip between slides horizontally, with room for elevation above and below. */
+    overflow: visible;
+    clip-path: inset(-40px -16px);
+  }
+
+  .about-swiper .swiper-wrapper {
+    align-items: stretch;
+    height: auto;
+  }
+
+  .about-swiper .swiper-slide {
+    display: flex;
+    height: auto;
+    padding: 0;
     overflow: visible;
   }
 
-  /* Card Styles */
   .about-card {
-    background: var(--color-surface);
-    border-radius: var(--radius-card);
-    overflow: hidden;
-    position: relative;
     width: 100%;
-    height: 100%;
-    box-shadow: var(--shadow-card); /* Soft shadow */
-    transition:
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid rgba(0, 0, 0, 0.03);
+    padding: var(--space-3);
+    background: var(--surface-coastal);
+    border-radius: 26px;
+    box-shadow: var(--shadow-coastal);
   }
 
-  .about-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(237, 154, 85, 0.15); /* Orange hint on hover */
-  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .about-card {
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
 
-  .card-number {
-    position: absolute;
-    top: 16px;
-    right: 20px;
-    font-size: 3rem;
-    font-weight: 900;
-    color: rgba(237, 154, 85, 0.15); /* Brand color transparent */
-    z-index: var(--layer-overlay);
-    line-height: 1;
+    .about-card:hover {
+      transform: translateY(-4px);
+      box-shadow: inset 0 1px white, 0 2px 4px #67412014, 0 14px 22px -10px #67412040;
+    }
   }
 
   .card-image-wrapper {
-    width: 100%;
-    height: 200px;
+    aspect-ratio: 3 / 2;
+    border-radius: 16px;
     overflow: hidden;
   }
 
   .card-image {
-    border-radius: var(--radius-sm);
-    margin-bottom: var(--space-4);
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s ease;
-  }
-
-  .about-card:hover .card-image {
-    transform: scale(1.05);
   }
 
   .card-content {
     overflow-wrap: anywhere;
-    overflow: hidden;
-    padding: var(--space-6);
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    padding: var(--space-5) var(--space-2) var(--space-3);
     text-align: center;
-    position: relative;
-    z-index: var(--layer-content);
+    text-wrap: balance;
   }
 
   .card-title {
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    color: var(--color-ink);
-    margin-bottom: var(--space-3);
-    line-height: 1.3;
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+    line-height: 1.35;
   }
 
   .card-description {
@@ -270,97 +256,60 @@ const highlights = [
   }
 
   .prev-btn {
-    left: -22px;
+    left: -10px;
   }
+
   .next-btn {
-    right: -22px;
+    right: -10px;
   }
 
-  .swiper-slide {
-    height: auto;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-  }
-
-  @media (max-width: 1080px) {
-    .about {
-      overflow: hidden;
-    }
+  .swiper-pagination-container .about-pagination {
+    position: static;
+    width: min(50%, 200px);
   }
 
   @media (max-width: 768px) {
     .about {
       background: linear-gradient(135deg, var(--color-cool), #e5e7eb);
-      overflow: visible;
-      overflow-x: clip;
-    }
-    .sticker {
-      z-index: var(--layer-art);
-    }
-    .about-sticker-1,
-    .about-sticker-2 {
-      transform: translateX(-50%);
-      z-index: var(--layer-art-front);
-    }
-    .about-sticker-1 {
-      height: 130px;
-      top: max(92%, 100% - 80px);
-      left: 65%;
-    }
-    .about-sticker-2 {
-      height: 150px;
-      top: -15%;
-      right: 78%;
-    }
-    .about-sticker-3 {
-      height: 70px;
-      bottom: 49%;
-      left: 2%;
-    }
-    .about-sticker-4 {
-      right: -1%;
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1023px) {
-    .swiper-wrapper {
-      align-items: stretch;
+  /* Keep the artwork above the lettering when there is no room beside it. */
+  @media (width < 1200px) {
+    .about-sticker-1 {
+      height: 94px;
+      top: -94px;
+      left: auto;
+      right: 2%;
     }
-    .swiper-slide {
-      align-items: stretch;
-      padding: 0 var(--space-5);
+    .about-sticker-2 {
+      height: 100px;
+      top: -100px;
+      right: auto;
+      left: 2%;
+    }
+    .about-sticker-3 {
+      height: 36px;
+      bottom: auto;
+      top: -40px;
+      left: 30%;
+    }
+    .about-sticker-4 {
+      height: 44px;
+      top: -56px;
+      right: 40%;
     }
   }
 
   /* All four slides fit at the final Swiper breakpoint. */
   @media (min-width: 1280px) {
-    .about {
-      padding-bottom: 0;
+    .about-swiper {
+      clip-path: none;
     }
 
     .swiper-pagination-container,
     .swiper-nav-btn {
       display: none;
-    }
-  }
-
-  @media (min-width: 640px) {
-    .swiper-slide {
-      width: auto; /* Let slidesPerView handle it */
-    }
-
-    .card-content {
-      justify-content: flex-start; /* Align top */
-    }
-  }
-
-  @media (max-width: 1024px) {
-    .prev-btn {
-      left: -10px;
-    }
-    .next-btn {
-      right: -10px;
     }
   }
 </style>
