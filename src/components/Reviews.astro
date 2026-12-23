@@ -9,17 +9,19 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
 });
 ---
 
-<section class="section reviews" id="review">
+<section class="section reviews" id="review" lang="en" aria-labelledby="review-title">
   <div class="container">
     <header class="section-header">
-      <Image
-        src={title}
-        quality={94}
-        widths={[250, 500, 750]}
-        sizes="(max-width: 768px) 210px, 250px"
-        alt="Reviews"
-        class="section-art section-art-short"
-      />
+      <h2 id="review-title">
+        <Image
+          src={title}
+          quality={94}
+          widths={[250, 500, 750]}
+          sizes="(max-width: 768px) 210px, 250px"
+          alt="Reviews"
+          class="section-art section-art-short"
+        />
+      </h2>
       <p class="section-subtitle">What our guests say about their experience</p>
       <p class="review-summary">
         <strong>{reviewSnapshot.rating.toFixed(1)}</strong>
@@ -30,18 +32,18 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     </header>
 
     <div class="reviews-slider-wrapper">
-      <div class="swiper reviews-swiper">
+      <div class="swiper reviews-swiper" role="group" aria-labelledby="review-title">
         <div class="swiper-wrapper">
-          {testimonials.map(({ name, initials, rating, quote }, index) => (
+          {testimonials.map(({ name, initials, rating, quote, lang }, index) => (
             <div class="swiper-slide">
               <div class="review-card">
                 <div class="card-header">
                   <div class="reviewer-avatar" aria-hidden="true">{initials}</div>
-                  <h4 class="reviewer-name">{name}</h4>
+                  <h3 class="reviewer-name">{name}</h3>
                 </div>
 
                 <div class="review-body">
-                  <p id={`review-${index}`}>{quote}</p>
+                  <p lang={lang} id={`review-${index}`}>{quote}</p>
                   <button type="button" hidden aria-expanded="false" aria-controls={`review-${index}`}>Read More</button>
                 </div>
 
@@ -215,7 +217,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   .stars {
-    color: #ffc107; /* Material Amber */
+    color: #986600;
     font-size: var(--text-lg);
     letter-spacing: 2px;
   }
@@ -256,12 +258,12 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-accent);
+    color: var(--color-brand-ink);
     transition: all 0.2s ease;
   }
 
   .nav-btn:hover {
-    background: var(--color-accent);
+    background: var(--color-brand-ink);
     color: var(--color-surface);
     transform: translateY(-50%) scale(1.1);
   }
@@ -312,7 +314,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   .cta-button:hover {
-    color: var(--color-accent);
+    color: var(--color-brand-ink);
   }
 
   /* Responsive */
@@ -417,6 +419,11 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
       updateMotion();
     });
 
+    reviews.querySelector(".reviews-slider-wrapper")?.addEventListener("focusin", () => {
+      swiper.autoplay.stop();
+      updateMotion();
+    });
+
     // Clamp only after enhancement. Recheck wrapping after font and viewport changes.
     for (const body of slider.querySelectorAll<HTMLElement>(".review-body")) {
       const quote = body.querySelector("p")!;
@@ -436,10 +443,6 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
         if (button.getAttribute("aria-expanded") === "true" && body.closest("[inert]")) {
           show(false);
         }
-      });
-      button.addEventListener("focus", () => {
-        swiper.autoplay.stop();
-        updateMotion();
       });
       button.addEventListener("click", () => {
         show(button.getAttribute("aria-expanded") === "false");

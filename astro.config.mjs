@@ -5,6 +5,6 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://srengengetrip.online',
+  site: 'https://www.srengengetrip.online',
   integrations: [sitemap()]
 });

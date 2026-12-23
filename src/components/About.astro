@@ -13,40 +13,40 @@ const highlights = [
   {
     title: "Genuine connection",
     description: "Kami menawarkan pengalaman seperti main bersama teman terdekat!",
-    alt: "Genuine Connection",
+    alt: "Sekelompok teman tersenyum bersama pada malam hari",
     image: connection,
   },
   {
     title: "Beginner friendly spot",
     description: "Dari pemula sampai pro Semua bisa main disini!",
-    alt: "Beginner Friendly",
+    alt: "Peselancar mendayung di atas papan menuju ombak",
     image: beginner,
   },
   {
     title: "Melibatkan masyarakat",
     description: "Makanan dari lingkungan setempat, menggandeng komunitas surfer lokal",
-    alt: "Local Community",
+    alt: "Nasi, jagung, dan sayuran tersaji di atas daun pisang",
     image: community,
   },
   {
     title: "Fueled by passion",
     description: "Bukan money oriented tapi berjalan atas kecintaan terhadap laut",
-    alt: "Passion",
+    alt: "Tiga teman duduk bersama di pasir pantai",
     image: passion,
   },
 ];
 ---
 
-<section class="section about" id="about">
+<section class="section about" id="about" aria-labelledby="about-title">
   <div class="container">
     <!-- About Section Stickers -->
-    <Image src={bird} quality={91} alt="Decorative sticker" class="sticker about-sticker-1" loading="lazy" />
+    <Image src={bird} quality={91} alt="" class="sticker about-sticker-1" loading="lazy" />
     <Image
       src={palm}
       quality={91}
       widths={[160, 224, 448, 640]}
       sizes="(max-width: 768px) 126px, 209px"
-      alt="Decorative sticker"
+      alt=""
       class="sticker about-sticker-2"
       loading="lazy"
     />
@@ -55,7 +55,7 @@ const highlights = [
       quality={92}
       widths={[80, 160, 240]}
       sizes="(max-width: 768px) 72px, 52px"
-      alt="Decorative sticker"
+      alt=""
       class="sticker about-sticker-3"
       loading="lazy"
     />
@@ -64,38 +64,40 @@ const highlights = [
       quality={92}
       widths={[64, 128, 212]}
       sizes="52px"
-      alt="Decorative sticker"
+      alt=""
       class="sticker about-sticker-4"
       loading="lazy"
     />
 
     <header class="section-header">
-      <Image
-        class="section-art section-art-tall"
-        src={title}
-        quality={94}
-        widths={[350, 700, 875, 1750]}
-        sizes="(max-width: 768px) min(350px, 100vw - 40px), min(875px, 100vw - 48px)"
-        alt="About Us"
-        loading="lazy"
-      />
+      <h2 id="about-title" lang="en">
+        <Image
+          class="section-art section-art-tall"
+          src={title}
+          quality={94}
+          widths={[350, 700, 875, 1750]}
+          sizes="(max-width: 768px) min(350px, 100vw - 40px), min(875px, 100vw - 48px)"
+          alt="What are we exactly?"
+          loading="lazy"
+        />
+      </h2>
       <p class="section-subtitle">
         Srengenge tumbuh dari cinta pada laut dan irama selancar. Sebagai penyedia <strong>layanan surf trip authentic di Pulau Jawa</strong>, kami mengajakmu menjelajah dengan tempo pelan, membangun cerita, dan merayakan hangatnya budaya pesisir.
       </p>
     </header>
 
     <div class="about-carousel-container">
-      <div class="swiper about-swiper">
+      <div class="swiper about-swiper" role="group" aria-labelledby="about-title">
         <div class="swiper-wrapper">
           {highlights.map(({ title, description, alt, image }, index) => (
             <div class="swiper-slide">
               <article class="about-card">
-                <span class="card-number">{String(index + 1).padStart(2, "0")}</span>
+                <span class="card-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <div class="card-image-wrapper">
                   <Image src={image} quality={86} alt={alt} class="card-image" loading="lazy" />
                 </div>
                 <div class="card-content">
-                  <h3 class="card-title">{title}</h3>
+                  <h3 lang={index === 2 ? "id" : "en"} class="card-title">{title}</h3>
                   <p class="card-description">{description}</p>
                 </div>
               </article>
@@ -104,10 +106,10 @@ const highlights = [
         </div>
 
         <!-- Navigation -->
-        <button class="swiper-nav-btn prev-btn" aria-label="Previous About slide">
+        <button lang="en" class="swiper-nav-btn prev-btn" aria-label="Previous About slide">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
         </button>
-        <button class="swiper-nav-btn next-btn" aria-label="Next About slide">
+        <button lang="en" class="swiper-nav-btn next-btn" aria-label="Next About slide">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
@@ -138,7 +140,7 @@ const highlights = [
   }
 
   .section-subtitle strong {
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
   }
 
   .about-sticker-1 {
@@ -277,12 +279,12 @@ const highlights = [
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     cursor: pointer;
     z-index: var(--layer-controls);
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
     transition: all 0.3s ease;
   }
 
   .swiper-nav-btn:hover {
-    background: var(--color-brand);
+    background: var(--color-brand-ink);
     color: var(--color-surface);
     transform: translateY(-50%) scale(1.1);
   }
@@ -387,10 +389,11 @@ const highlights = [
 
   const about = document.querySelector<HTMLElement>(".about-swiper");
   if (about) {
-    new Swiper(about, {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const swiper = new Swiper(about, {
       modules: [Navigation, Pagination],
       spaceBetween: 20,
-      speed: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300,
+      speed: reduced.matches ? 0 : 300,
       grabCursor: true,
       pagination: {
         el: document.querySelector<HTMLElement>("#about .about-pagination"),
@@ -406,6 +409,13 @@ const highlights = [
         1024: { slidesPerView: 3, spaceBetween: 32 },
         1280: { slidesPerView: 4, spaceBetween: 32 },
       },
+    });
+    reduced.addEventListener("change", () => {
+      swiper.params.speed = swiper.originalParams.speed = reduced.matches ? 0 : 300;
+    });
+    about.addEventListener("click", event => {
+      const button = (event.target as Element).closest("button");
+      if (button?.disabled) about.querySelector<HTMLElement>("button:enabled")?.focus({ preventScroll: true });
     });
   }
 </script>

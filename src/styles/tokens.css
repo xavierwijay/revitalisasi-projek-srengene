@@ -1,6 +1,7 @@
 :root {
   /* Palette */
   --color-brand: #ed9a55;
+  --color-brand-ink: #934510;
   --color-brand-dark: #d88a45;
   --color-accent: #ff9f43;
   --color-paper: #fdfbf7;
@@ -8,7 +9,7 @@
   --color-cool: #f0f2f5;
   --color-ink: #1f2937;
   --color-body: #4b5563;
-  --color-muted: #6b7280;
+  --color-muted: #606775;
   --color-focus: #153952;
   --gradient-brand: linear-gradient(
     135deg,

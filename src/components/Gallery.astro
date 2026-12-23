@@ -11,19 +11,20 @@ const more = gallery.slice(preview.length);
 const label = `View All ${gallery.length} Photos`;
 ---
 
-<section class="section" id="gallery" aria-labelledby="gallery-title">
+<section class="section" id="gallery" lang="en" aria-labelledby="gallery-title">
   <div class="container">
     <Image src={starfish} quality={91} alt="" class="sticker gallery-sticker" />
     <header class="section-header">
-      <Image
-        id="gallery-title"
-        src={title}
-        quality={94}
-        widths={[156, 308, 616, 924]}
-        sizes="(max-width: 768px) 154px, 307px"
-        alt="Gallery"
-        class="section-art"
-      />
+      <h2 id="gallery-title">
+        <Image
+          src={title}
+          quality={94}
+          widths={[156, 308, 616, 924]}
+          sizes="(max-width: 768px) 154px, 307px"
+          alt="Gallery"
+          class="section-art"
+        />
+      </h2>
       <p class="section-subtitle">Take a look at our latest surf trip photos!</p>
     </header>
 
@@ -62,7 +63,7 @@ const label = `View All ${gallery.length} Photos`;
           <path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" />
         </svg>
       </button>
-      <output aria-live="polite"></output>
+      <output></output>
       <button aria-label="Next photo">
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" />

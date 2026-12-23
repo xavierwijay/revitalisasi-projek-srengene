@@ -10,7 +10,7 @@ const available = packages.filter(trip => trip.status !== "unavailable");
 const unavailable = packages.filter(trip => trip.status === "unavailable");
 ---
 
-<section class="section packages-section" id="packages" aria-labelledby="packages-title">
+<section class="section packages-section" id="packages" lang="en" aria-labelledby="packages-title">
   <svg width="0" height="0" aria-hidden="true" class="icon-definitions">
     <defs>
       {Object.values(packageIcons).map(([id, path]) => <path id={`trip-icon-${id}`} d={path} />)}

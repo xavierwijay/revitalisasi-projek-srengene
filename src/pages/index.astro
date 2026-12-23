@@ -12,8 +12,9 @@ import Footer from '../components/Footer.astro';
 ---
 
 <Layout title={title}>
+  <a class="skip-link" href="#main">Lewati navigasi</a>
   <Header />
-  <main>
+  <main id="main" tabindex="-1">
     <Hero />
     <About />
     <Gallery />

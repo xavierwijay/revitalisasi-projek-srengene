@@ -10,6 +10,8 @@ interface Props {
 
 const { trip } = Astro.props;
 const unavailable = trip.status === "unavailable";
+const Title = unavailable ? "h4" : "h3";
+const Included = unavailable ? "h5" : "h4";
 // Some canonical booking names already include the duration.
 const suffix = ` ${trip.duration}`;
 const title = trip.name.endsWith(suffix) ? trip.name.slice(0, -suffix.length) : trip.name;
@@ -30,15 +32,15 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
       <span id={`duration-${trip.id}`} class="duration">{trip.duration}</span>
       {unavailable && <span class="status">Unavailable</span>}
     </div>
-    <h4 class="pkg-title" id={`trip-${trip.id}`}>{displayTitle}</h4>
+    <Title class="pkg-title" id={`trip-${trip.id}`}>{displayTitle}</Title>
     <div class="pkg-price-box">
       <strong class="amount">{trip.status === "custom" ? "Custom pricing" : formatUnitPrice(trip.price)}</strong>
       {trip.status !== "custom" && <span>per person</span>}
     </div>
   </header>
 
-  <h5>What’s included</h5>
-  <ul class="pkg-features">
+  <Included class="included">What’s included</Included>
+  <ul class="pkg-features" lang={trip.status === "custom" ? "en" : "id"}>
     {trip.features.map(({ icon, text }) => (
       <li>
         <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -69,7 +71,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
           <button type="button" class="increase" aria-label={`Increase pax for ${trip.name}`} hidden disabled>+</button>
         </div>
         <div class="pax-total-box" aria-live="polite" aria-atomic="true">
-          Total
+          <span class="sr-only">1 PAX, </span>Total
           <strong class="pax-total">{formatIDR(trip.price)}</strong>
         </div>
       </div>
@@ -178,7 +180,7 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     font-weight: var(--weight-semibold);
   }
 
-  h5 {
+  .included {
     margin: var(--space-3) 0 10px;
     padding-top: var(--space-3);
     border-top: 1px solid transparent;
@@ -346,16 +348,19 @@ const displayTitle = title === title.toLowerCase() || title === title.toUpperCas
     const link = card.querySelector<HTMLAnchorElement>("a.book-btn");
     const quantity = card.querySelector(".pax-number");
     const total = card.querySelector(".pax-total");
+    const passengers = card.querySelector(".pax-total-box .sr-only");
     const decrease = card.querySelector<HTMLButtonElement>(".decrease");
     const increase = card.querySelector<HTMLButtonElement>(".increase");
-    if (!name || !price || !link || !quantity || !total || !decrease || !increase) return;
+    if (!name || !price || !link || !quantity || !total || !passengers || !decrease || !increase) return;
 
     let count = 1;
     const update = (next: number) => {
       count = Math.max(1, next);
       quantity.textContent = String(count);
+      passengers.textContent = `${count} PAX, `;
       total.textContent = formatIDR(price * count);
       link.href = bookingURL(name, count, price);
+      if (count === 1 && document.activeElement === decrease) increase.focus({ preventScroll: true });
       decrease.disabled = count === 1;
     };
 

@@ -12,7 +12,7 @@ check(async ({ context }) => {
   await page.goto('/');
   assert.equal(await page.title(), 'Srengenge Surf Trip — Authentic Surf Trip di Pulau Jawa');
   assert.equal(await page.locator('[property="og:title"]').getAttribute('content'), await page.title());
-  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://srengengetrip.online/');
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://www.srengengetrip.online/');
   const description = 'Jelajahi pengalaman surf trip autentik bersama Srengenge. Berbasis di Pacitan, Jawa Timur, dengan petualangan selancar dan eksplorasi pesisir di Pulau Jawa.';
   for (const selector of ['[name=description]', '[property="og:description"]']) {
     assert.equal(await page.locator(selector).getAttribute('content'), description);

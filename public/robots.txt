@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://srengengetrip.online/sitemap-index.xml
+Sitemap: https://www.srengengetrip.online/sitemap-index.xml

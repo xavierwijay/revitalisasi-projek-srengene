@@ -5,7 +5,7 @@ import { businessName } from "../data/business";
 import { navigation } from "../data/navigation";
 ---
 
-<header class="header" id="header">
+<header lang="en" class="header" id="header">
   <div class="header-container">
     <a href="#" class="logo-link" aria-label="Srengenge Home">
       <Image
@@ -20,16 +20,16 @@ import { navigation } from "../data/navigation";
       />
     </a>
 
-    <nav class="nav-menu" role="navigation" aria-label="Main navigation">
+    <nav class="nav-menu" aria-label="Main navigation">
       {navigation.map(({ id, label, image }) => (
-        <a href={`#${id}`} class="nav-link" aria-label={id === "contact" ? "Contact Us" : label}>
+        <a href={`#${id}`} class="nav-link">
           <Image
             src={image}
             widths={[128, 200, 254]}
             sizes="100px"
             quality={94}
             style={{ aspectRatio: `${image.width} / ${image.height}` }}
-            alt={label}
+            alt={id === "contact" ? "Contact Us" : label}
             class={`nav-icon nav-icon-${id === "review" ? "reviews" : id}`}
           />
         </a>
@@ -54,7 +54,7 @@ import { navigation } from "../data/navigation";
   </div>
 </header>
 
-<dialog class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
+<dialog lang="en" class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
   <div class="mobile-menu-header">
     <h2 class="mobile-menu-title" id="menuTitle">Menu</h2>
     <button class="close-menu" id="closeMenu" aria-label="Close menu">
@@ -64,18 +64,17 @@ import { navigation } from "../data/navigation";
 
   <nav
     class="mobile-menu-nav"
-    role="navigation"
     aria-label="Mobile navigation"
   >
     {navigation.map(({ id, label, image }) => (
-      <a href={`#${id}`} class="mobile-link" aria-label={id === "contact" ? "Contact Us" : label}>
+      <a href={`#${id}`} class="mobile-link">
         <Image
           src={image}
           widths={[128, 200, 254]}
           sizes="100px"
           quality={94}
           style={{ aspectRatio: `${image.width} / ${image.height}` }}
-          alt={label}
+          alt={id === "contact" ? "Contact Us" : label}
           class={`mobile-icon mobile-icon-${id === "review" ? "reviews" : id}`}
         />
       </a>
@@ -284,17 +283,20 @@ import { navigation } from "../data/navigation";
   .nav-link:hover::after {
     width: 100%;
   }
+  /* Keep a dark edge immediately behind orange lettering over changing backdrops. */
   .nav-icon,
   .mobile-icon {
+    --letter-edge: drop-shadow(0 0 1px #170e07) drop-shadow(0 0 1px #170e07)
+      drop-shadow(0 0 1px #170e07) drop-shadow(0 0 1px #170e07);
     height: 22px;
     width: auto;
     transition: var(--transition);
     display: block;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+    filter: var(--letter-edge) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
   }
   .nav-icon {
     height: 20px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+    filter: var(--letter-edge) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
   }
   .nav-icon-gallery,
   .mobile-icon-gallery {
@@ -309,11 +311,11 @@ import { navigation } from "../data/navigation";
   }
   .nav-icon:hover {
     transform: scale(1.15);
-    filter: drop-shadow(0 3px 6px rgba(237, 154, 85, 0.4));
+    filter: var(--letter-edge) drop-shadow(0 3px 6px rgba(237, 154, 85, 0.4));
   }
   .mobile-link:hover .mobile-icon {
     transform: scale(1.15);
-    filter: drop-shadow(0 2px 4px rgba(237, 154, 85, 0.4));
+    filter: var(--letter-edge) drop-shadow(0 2px 4px rgba(237, 154, 85, 0.4));
   }
   .mobile-link:hover .mobile-icon-packages,
   .mobile-link:hover .mobile-icon-reviews {
@@ -354,7 +356,12 @@ import { navigation } from "../data/navigation";
   .mobile-menu[open] {
     display: flex;
     flex-direction: column;
-    animation: open-menu 0.3s ease-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu[open] {
+      animation: open-menu 0.3s ease-out;
+    }
   }
 
   @keyframes open-menu {
@@ -377,7 +384,7 @@ import { navigation } from "../data/navigation";
   .mobile-menu-title {
     font-size: 1.4rem;
     font-weight: var(--weight-bold);
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
     letter-spacing: -0.5px;
   }
 
@@ -402,7 +409,7 @@ import { navigation } from "../data/navigation";
     flex-shrink: 0;
     width: 100%;
     min-height: 60px;
-    max-height: 80px;
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -412,7 +419,7 @@ import { navigation } from "../data/navigation";
 
   .mobile-menu-footer p {
     font-size: var(--text-xs);
-    color: var(--color-muted);
+    color: var(--color-body);
     margin: 0;
     font-weight: var(--weight-medium);
     letter-spacing: 0.3px;
@@ -444,7 +451,7 @@ import { navigation } from "../data/navigation";
 
   .mobile-link:hover {
     background: rgba(237, 154, 85, 0.08);
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
     transform: translateX(0);
     border-bottom-color: rgba(237, 154, 85, 0.3);
     padding-left: 28px;
@@ -454,7 +461,7 @@ import { navigation } from "../data/navigation";
     background: rgba(237, 154, 85, 0.1);
     border: 2px solid rgba(237, 154, 85, 0.2);
     font-size: 1.4rem;
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
     cursor: pointer;
     padding: var(--space-2);
     border-radius: var(--radius-md);
@@ -469,7 +476,7 @@ import { navigation } from "../data/navigation";
 
   .close-menu:hover {
     background: var(--color-brand);
-    color: var(--color-surface);
+    color: var(--color-ink);
     transform: rotate(90deg) scale(1.1);
     box-shadow: var(--shadow-brand);
   }

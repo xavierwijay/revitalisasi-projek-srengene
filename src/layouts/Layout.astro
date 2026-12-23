@@ -8,9 +8,10 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 import { getImage } from "astro:assets";
+import hero from "../../public/img/hero1.png";
 import logo from "../../public/img/srngengelogoo.png";
 import { businessName } from "../data/business";
-import { description, social, structuredData } from "../data/metadata";
+import { description, socialAlt, structuredData } from "../data/metadata";
 
 interface Props {
   title: string;
@@ -18,52 +19,51 @@ interface Props {
 
 const { title } = Astro.props;
 const favicon = await getImage({ src: logo, width: 64, format: "png" });
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL("/", Astro.site);
+const image = new URL("/img/hero1.png", canonical);
 ---
 
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href={favicon.src} />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href={new URL("/sitemap-index.xml", canonical)} />
     <link rel="canonical" href={canonical} />
 
     <!-- SEO & Meta -->
     <meta name="description" content={description} />
-    <meta name="distribution" content="Global" />
-    <meta name="rating" content="General" />
-    <meta name="revisit-after" content="7 days" />
     <meta name="author" content={businessName} />
     <meta name="theme-color" content="#ed9a55" />
     <meta name="geo.region" content="ID-JI" />
     <meta name="geo.placename" content="Pacitan, Jawa Timur, Indonesia" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="format-detection" content="telephone=no" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={social.title} />
-    <meta property="og:description" content={social.description} />
-    <meta property="og:image" content={social.image} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content={String(hero.width)} />
+    <meta property="og:image:height" content={String(hero.height)} />
+    <meta property="og:image:alt" content={socialAlt} />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content={businessName} />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://srengengetrip.online/" />
-    <meta property="twitter:title" content={social.title} />
-    <meta property="twitter:description" content={social.description} />
-    <meta property="twitter:image" content={social.image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonical} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={socialAlt} />
 
     <title>{title}</title>
 
     <!-- Schema.org JSON-LD -->
-    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData(canonical, image)).replace(/</g, "\\u003c")} />
   </head>
   <body>
     <slot />

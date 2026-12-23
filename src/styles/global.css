@@ -26,10 +26,30 @@ body {
   width: 100%;
 }
 
-:is(a, button):focus-visible {
+/* A light inner ring keeps focus visible on dark photos and glass. */
+:is(a, button, summary, iframe):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-surface) !important;
+  transition: none !important;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: calc(var(--layer-art-front) + 2);
+  padding: 8px 16px;
+  background: white;
+  color: var(--color-ink);
+}
+.skip-link:not(:focus),
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
 }
 h1,
 h2,
@@ -64,7 +84,7 @@ h6 {
 
 .btn-primary {
   background: var(--gradient-brand);
-  color: var(--color-surface);
+  color: #281b10;
   box-shadow: 0 8px 25px rgba(237, 154, 85, 0.3);
   padding: var(--space-4) 50px;
   min-width: 180px;
