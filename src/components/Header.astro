@@ -93,7 +93,11 @@ import { navigation } from "../data/navigation";
   const menu = document.getElementById("mobileMenu");
 
   if (header) {
-    const updatePosition = () => header.classList.toggle("floating", window.scrollY > 8);
+    // Keep the current state through small trackpad reversals near the top.
+    const updatePosition = () => {
+      const y = window.scrollY;
+      if (y > 8 || y <= 2) header.classList.toggle("floating", y > 8);
+    };
     updatePosition();
     window.addEventListener("scroll", updatePosition, { passive: true });
   }
@@ -171,7 +175,10 @@ import { navigation } from "../data/navigation";
     left: env(safe-area-inset-left);
     right: env(safe-area-inset-right);
     z-index: calc(var(--layer-art-front) + 1);
-    height: 64px;
+    --bar-height: 64px;
+    height: var(--bar-height);
+    border-radius: 0;
+    transform: translateY(0);
   }
 
   .header::before,
@@ -209,17 +216,24 @@ import { navigation } from "../data/navigation";
     --edge: max(var(--inset), (100% - var(--width)) / 2);
     left: calc(var(--edge) + env(safe-area-inset-left));
     right: calc(var(--edge) + env(safe-area-inset-right));
-    top: calc(var(--lift) + env(safe-area-inset-top));
-    border-radius: var(--radius-pill);
+    transform: translateY(var(--lift));
+    /* Stop at the visible radius so rounding lasts for the entire morph. */
+    border-radius: calc(var(--bar-height) / 2);
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .header,
     .header::after {
-      transition: opacity 280ms ease;
+      transition-duration: 400ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .header::after {
+      transition-property: opacity;
     }
 
     .header {
-      transition: left 280ms ease, right 280ms ease, top 280ms ease, border-radius 280ms ease;
+      transition-property: left, right, transform, border-radius;
     }
   }
 
@@ -490,7 +504,7 @@ import { navigation } from "../data/navigation";
 
     .header {
       --lift: var(--space-3);
-      height: 60px;
+      --bar-height: 60px;
     }
 
     .nav-menu {
