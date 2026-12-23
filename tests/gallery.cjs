@@ -88,6 +88,7 @@ check(async ({ context }) => {
     await viewer.getByRole('button', { name: 'Previous photo' }).click();
     assert.equal(await current.textContent(), '14 / 15');
     await page.setViewportSize({ width, height: height - 20 });
+    await page.waitForFunction(() => document.querySelector('#photo-viewer').offsetHeight === innerHeight);
     assert.ok(await viewer.locator('button').evaluateAll(buttons => buttons.every(el => {
       const r = el.getBoundingClientRect();
       return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.height >= 44;

@@ -87,7 +87,7 @@ check(async ({ context }) => {
       return {
         width: document.documentElement.scrollWidth,
         cards: Array.from(seen), ended, returned: slider.swiper.isBeginning, mismatches, clips,
-        gallery: all('#gallery .gallery-wrapper img').filter(el => el.offsetWidth).length,
+        gallery: all('#gallery .gallery-wrapper img').filter(el => el.offsetWidth && el.checkVisibility()).length,
         mobile: !!q('#burgerBtn').offsetWidth,
         autoplay: q('.reviews-swiper').swiper.autoplay.running,
       };
@@ -97,6 +97,24 @@ check(async ({ context }) => {
       width, cards: ['5', '8', '9', '10', '4', '2', '7', '3', '6', '1'], ended: true, returned: true,
       mismatches: [], clips: [], gallery: 6, mobile: width <= 768, autoplay: false,
     });
+  }
+  // Root text scaling can overflow individual cards even when the page hides overflow.
+  for (const [width, height] of [[320, 568], [1024, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    for (const scale of [125, 200]) {
+      await page.evaluate(async scale => {
+        document.documentElement.style.fontSize = scale + '%';
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, scale);
+      const clipped = await page.evaluate(() => {
+        const selectors = '.card-title,.card-description,.card-footer,.reviewer-avatar,.contact-grid,.contact-btn,.address-box';
+        return Array.from(document.querySelectorAll(selectors))
+          .filter(el => el.scrollWidth > el.clientWidth + 1)
+          .map(el => el.className);
+      });
+      assert.deepEqual(clipped, [], width + 'px at ' + scale + '%');
+    }
   }
   await ctx.close();
 });

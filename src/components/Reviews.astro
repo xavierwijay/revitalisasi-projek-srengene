@@ -149,6 +149,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
   }
 
   .reviewer-avatar {
+    font-size: min(1rem, 24px);
     flex-shrink: 0;
     width: 50px;
     height: 50px;
@@ -224,7 +225,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     align-items: center;
     gap: var(--space-2); /* Increased gap */
     opacity: 0.9;
-    flex-shrink: 0; /* Prevent shrinking */
+    max-width: 100%;
     background: #f8f9fa; /* Slight bg to define it */
     padding: 6px var(--space-3);
     border-radius: var(--radius-lg);
@@ -235,7 +236,7 @@ const snapshotDate = new Date(reviewSnapshot.date).toLocaleDateString("en-GB", {
     font-size: var(--text-xs);
     font-weight: var(--weight-semibold);
     color: var(--color-body);
-    white-space: nowrap; /* Prevent wrapping */
+    overflow-wrap: anywhere;
     line-height: 1;
   }
 

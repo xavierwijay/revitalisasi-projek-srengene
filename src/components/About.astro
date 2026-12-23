@@ -235,6 +235,7 @@ const highlights = [
   }
 
   .card-content {
+    overflow-wrap: anywhere;
     overflow: hidden;
     padding: var(--space-6);
     flex: 1;
@@ -321,7 +322,7 @@ const highlights = [
     }
     .about-sticker-1 {
       height: 130px;
-      top: 92%;
+      top: max(92%, 100% - 80px);
       left: 65%;
     }
     .about-sticker-2 {

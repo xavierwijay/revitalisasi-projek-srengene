@@ -39,6 +39,7 @@ check(async ({ context }) => {
     assert.equal(await page.locator('#packages details[open]').count(), 0);
     assert.equal(await page.locator('#packages summary').innerText(), 'Currently Unavailable (5)');
     await page.locator('#packages summary').press('Enter');
+    await page.locator('#packages details .unavailable-card').last().waitFor({ state: 'visible' });
     assert.equal(await page.locator('#packages details .unavailable-card:visible').count(), 5);
     assert.equal(await page.locator('.intensive-package .pax-controls, .intensive-package .pax-total').count(), 0);
     assert.equal(await page.locator('.intensive-package p').textContent(), 'Tailored specifically for you and your group needs.');
