@@ -177,6 +177,12 @@ const label = `View All ${gallery.length} Photos`;
     height: 220px;
     z-index: var(--layer-art-front);
   }
+  @media (min-width: 1280px) {
+    #gallery {
+      /* Keep the starfish and heading together as the section moves up. */
+      margin-top: calc(var(--space-4) - var(--section-space));
+    }
+  }
   @media (max-width: 768px) {
     #gallery {
       padding-bottom: var(--space-5);
