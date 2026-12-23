@@ -91,7 +91,7 @@ const label = `View All ${gallery.length} Photos`;
     actions.hidden = false;
     // The toggle can move above the viewport as the photo grid collapses.
     more.addEventListener("transitionend", event => {
-      if (event.propertyName === "height" && !more.open && document.activeElement === toggle) {
+      if (event.propertyName === "grid-template-rows" && !more.open && document.activeElement === toggle) {
         toggle.scrollIntoView({ block: "nearest", behavior: "instant" });
       }
     });

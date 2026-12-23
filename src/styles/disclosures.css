@@ -1,25 +1,29 @@
 @media (prefers-reduced-motion: no-preference) {
   #gallery-toggle svg, #packages summary::after {
-    transition: transform 280ms ease-out;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   #gallery-toggle[aria-expanded="true"] svg, #packages details[open] summary::after {
     transition-duration: 320ms;
   }
 
-  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
     :is(#gallery-more, #packages details)::details-content {
-      interpolate-size: allow-keywords;
-      height: 0;
+      /* A zero track minimum lets even padded grids collapse without a height jump. */
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      align-items: start;
       overflow-y: clip;
       opacity: 0.7;
       /* Keep native details content rendered until the closing transition finishes. */
-      transition: height 280ms ease-out, opacity 280ms ease-out,
-        content-visibility 280ms allow-discrete;
+      transition-property: grid-template-rows, opacity, content-visibility;
+      transition-duration: 280ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
     }
 
     :is(#gallery-more, #packages details)[open]::details-content {
-      height: auto;
+      grid-template-rows: minmax(0, 1fr);
       opacity: 1;
       transition-duration: 320ms;
     }
