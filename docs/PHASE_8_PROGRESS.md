@@ -1,5 +1,25 @@
 # Phase 8 · Release preparation
 
+## Phase 8.1 · Live homepage header hotfix
+
+23 December 2026 · The owner completed the domain migration. Production is live. The hotfix is **local only**, pending authorization and live verification. The original Phase 8 status below predates the move.
+
+### Deployment evidence
+
+Authenticated alias checks mapped www, apex and revitalisasi-projek-srengene.vercel.app to project `prj_SdhODqj5uhZvGek9DlJmASmAAACR`, READY Production deployment `dpl_7XRr5jY2QvkW2B47HGuVPmZGrSXf`. Its GitHub SHA matched local HEAD and origin/refactor/technical-modernization at `db93f6a12a0ac24def1855f153aadac02b26f3ae`. Apex redirected to www with 307. No project-level routes were listed. The project summary omitted the dashboard Root Directory field and the deployment file tree was unavailable. Build events showed effective entrypoint `.`, Vercel CLI 69.7.0, Node 24.x overriding the 26.x project setting, npm ci, the package build script running astro build and one static page in /vercel/build/dist/. No dashboard change indicated.
+
+HTTPS GETs on both serving hosts showed the same HTML ETag at / and /index.html. Only / and its query variant lacked the custom headers. The explicit HTML file, robots.txt, sitemap index and sw.js received security headers, with noindex only on the Vercel alias. This held on cache hits as well. Both /sw.js responses were JavaScript with Cache-Control no-store and matched dist/sw.js by SHA-256. Both roots declared the www canonical and robots allowed crawling.
+
+### Cause and correction
+
+The [Vercel header rules](https://vercel.com/docs/project-configuration/vercel-json#headers) use a [strict path compiler](https://github.com/vercel/vercel/blob/main/packages/routing-utils/src/superstatic.ts). Reproduced with getTransformedRoutes from @vercel/routing-utils 6.6.6 installed outside the checkout. The old `/:path*` compiled to `^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?$`. Its optional group includes the slash and requires a nonempty segment when present. The bare slash fails. The Phase 8 harness injected headers directly and missed this distinction.
+
+Changed only the two wildcard sources to `/(.*)`, compiling to `^(?:/(.*))$`. The suffix condition still limits noindex to .vercel.app. No changes to header values, worker rule, [static Astro deployment](https://docs.astro.build/en/guides/deploy/vercel/#static-site), dependencies or site files.
+
+Targeted validation passed. Compared compiled paths and modeled host conditions for six hosts × ten URL cases including /, query, nested assets, trailing slash and worker. Updated the browser fixture, pinned the root-inclusive pattern and checked five security headers, no global noindex and worker policy. Production build, launch, booking and seo-accessibility passed in Brave with third parties intercepted. All 24 PNGs matched baseline and dist, covering all 17 protected artworks. See [post-deployment checks](DEPLOYMENT_RUNBOOK.md#phase-81-verification).
+
+## Original Phase 8 checkpoint
+
 23 December 2026 · **BLOCKED for commercial release**. Local preparation complete. See [release gates](PRODUCTION_READINESS.md), [cutover](DEPLOYMENT_RUNBOOK.md) and [rollback](ROLLBACK_PLAN.md). No remote writes.
 
 ## Baseline and scope

@@ -1,6 +1,8 @@
 # Srengenge Surf Trip implementation plan
 
-**Phase 8 · 23 December 2026 · commercial release blocked**
+**Phase 8.1 · 23 December 2026 · production live following owner migration**
+
+The [homepage header fix](PHASE_8_PROGRESS.md#deployment-evidence) awaits publication approval and live verification. Earlier migration instructions are historical.
 
 Phases 1–7 and subsequent visual refinements are owner-approved. Design is frozen. [Phase 8 evidence](PHASE_8_PROGRESS.md) records the actual baseline and local checks.
 

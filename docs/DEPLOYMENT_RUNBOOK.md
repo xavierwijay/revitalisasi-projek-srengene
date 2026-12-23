@@ -1,6 +1,24 @@
 # Production migration runbook
 
-**Hold.** This is a future operator procedure. Resolve [release gates](PRODUCTION_READINESS.md) and obtain explicit owner authorization for hosting, publishing, domain changes and search actions separately. Retain [rollback](ROLLBACK_PLAN.md) alongside this record.
+## Phase 8.1 verification
+
+The owner completed migration. Do not repeat the domain moves below. After explicit authorization to publish the hotfix, verify the exact Git SHA and new Production deployment ID on both aliases of revitalisasi-projek-srengene. No DNS or project reassignment is required. Use ordinary GETs without following redirects.
+
+```sh
+for host in www.srengengetrip.online revitalisasi-projek-srengene.vercel.app; do
+  for resource in / '/?check=81' /index.html /robots.txt /sitemap-index.xml /sw.js; do
+    echo "$host$resource"
+    curl -fsS -D - -o /dev/null "https://$host$resource"
+  done
+done
+curl -sS -D - -o /dev/null https://srengengetrip.online/
+```
+
+Require 200 and all five security headers from vercel.json on both serving hosts, especially /. Repeat with warm caches and check a generated Vercel URL where accessible. Require X-Robots-Tag noindex only on Vercel hosts. Verify www has no HTML or HTTP noindex, a self canonical and crawl access. Require apex 307 to www, /sw.js JavaScript with no-store, working live Maps and a WhatsApp draft without sending. If www becomes blocked or functionality breaks, stop promotion and seek authorization to restore the preceding deployment **within the same project**. That restores the known homepage gap. Preserve both projects and domain assignments.
+
+## Historical migration procedure
+
+The following snapshot and procedure predate the owner’s migration. See [current deployment evidence](PHASE_8_PROGRESS.md#deployment-evidence).
 
 ## Identity and snapshot · 23 December 2026
 

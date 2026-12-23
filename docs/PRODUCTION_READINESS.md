@@ -1,10 +1,10 @@
 # Production readiness · 23 December 2026
 
-**BLOCKED**. The local candidate passes its technical checks. Commercial hosting eligibility is unresolved on both live projects. No deployment, plan, domain or indexing change was made.
+**Phase 8.1**. The owner moved production to the revitalized project. The [homepage header correction](PHASE_8_PROGRESS.md#cause-and-correction) awaits authorized publication and [live verification](DEPLOYMENT_RUNBOOK.md#phase-81-verification). The following Phase 8 review predates migration. Hosting eligibility was outside this hotfix and has not been reassessed.
 
 ## Release gates
 
-1. Vercel returned **Hobby** for the team owning both projects. A client site selling trips through WhatsApp is commercial. [Terms `4](https://vercel.com/legal/terms) restrict Hobby to personal or non-commercial use. The owner must arrange and verify commercial eligibility for the site and rollback environment, for example an appropriate paid plan. Review existing use immediately. No billing action authorized.
+1. Vercel returned **Hobby** for the team owning both projects. A client site selling trips through WhatsApp is commercial. [Terms §4](https://vercel.com/legal/terms) restrict Hobby to personal or non-commercial use. The owner must arrange and verify commercial eligibility for the site and rollback environment, for example an appropriate paid plan. Review existing use immediately. No billing action authorized.
 2. Confirm the [actual baseline and test record](PHASE_8_PROGRESS.md) given the missing checkpoint. Review the outstanding build advisories below. Any reachable high or critical exposure blocks release pending remediation or explicit informed owner acceptance.
 3. Complete the device checklist, confirm current business details and obtain explicit authorization for each remote stage. Require a verified candidate deployment, edge host matrix, valid certificates, current alias snapshot and working rollback access before moving traffic. Public staging currently lacks noindex. Future edge behavior is unverified.
 

@@ -7,7 +7,8 @@ const config = require('../vercel.json');
 const robots = config.headers.filter(rule => rule.headers.some(h => h.key.toLowerCase() === 'x-robots-tag'));
 assert.equal(robots.length, 1);
 const [rule] = robots;
-assert.equal(rule.source, '/:path*');
+// Vercel's strict /:path* matcher skips the bare slash. Pin the root-inclusive form.
+assert.equal(rule.source, '/(.*)');
 assert.deepEqual(rule.has, [{ type: 'host', value: { suf: '.vercel.app' } }]);
 assert.deepEqual(rule.headers, [{ key: 'X-Robots-Tag', value: 'noindex' }]);
 for (const [host, noindex] of Object.entries({
@@ -20,13 +21,21 @@ for (const [host, noindex] of Object.entries({
   assert.equal(host.endsWith(rule.has[0].value.suf), noindex);
 }
 assert.doesNotMatch(fs.readFileSync('dist/index.html', 'utf8'), /noindex/i);
+assert.deepEqual(config.headers.find(h => h.source === '/sw.js')?.headers,
+  [{ key: 'Cache-Control', value: 'no-store' }]);
 
 check(async ({ context }) => {
   for (const width of [390, 1440]) {
     const ctx = await context({ viewport: { width, height: 844 }, reducedMotion: 'no-preference' });
     const page = await ctx.newPage();
     const response = await page.goto('/');
-    assert.match(response.headers()['content-security-policy'], /frame-ancestors 'none'/);
+    const headers = response.headers();
+    assert.match(headers['content-security-policy'], /frame-ancestors 'none'/);
+    assert.equal(headers['x-frame-options'], 'DENY');
+    assert.equal(headers['referrer-policy'], 'strict-origin-when-cross-origin');
+    assert.equal(headers['x-content-type-options'], 'nosniff');
+    assert.equal(headers['permissions-policy'], 'camera=(), microphone=()');
+    assert.equal(headers['x-robots-tag'], undefined);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForSelector('.packages-swiper.swiper-initialized');
     const result = await page.evaluate(async () => {

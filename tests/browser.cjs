@@ -5,7 +5,7 @@ const { createServer } = require('node:http');
 const { extname } = require('node:path');
 const { chromium } = require('playwright');
 const siteHeaders = Object.fromEntries(require('../vercel.json').headers
-  .filter(rule => rule.source === '/:path*' && !rule.has && !rule.missing)
+  .filter(rule => rule.source === '/(.*)' && !rule.has && !rule.missing)
   .flatMap(rule => rule.headers.map(({ key, value }) => [key, value])));
 
 module.exports = async function check(run) {
