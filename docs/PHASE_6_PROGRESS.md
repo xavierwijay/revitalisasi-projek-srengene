@@ -91,3 +91,43 @@ Normal-motion frame sampling showed intermediate positions in both directions be
 3. Apply access protection or host-specific X-Robots-Tag noindex to staging and preview aliases. Check actual responses on each alias. Keep www free of noindex in both headers and HTML. Do not use VERCEL_ENV alone.
 4. Verify www HTTP 200, canonical, robots, sitemap index and child, JSON-LD identities, public images and social previews. Confirm address, profile destinations and current catalog availability with the owner.
 5. Run Schema.org Validator and applicable Google Rich Results Test checks. Verify Search Console access, submit the www sitemap, inspect Google's selected canonical and monitor coverage, staging URLs and crawl errors. No indexing, rich result or Search Console outcome has been verified.
+
+## Phase 6.1 — Deep Cocoa Soft Shadow
+
+**Conditional pass, pending owner visual approval.** This section supersedes the Phase 6 visual treatments and contrast estimates above. Technical SEO and functional accessibility remain in place. Started clean on `refactor/technical-modernization` at `0d35a6d`. Used temporary Git archives of the approved `8ee9d6a` (A) and rejected `0d35a6d` (B) alongside the local refinement (C). No checkout or history changes.
+
+### Owner feedback and correction
+
+The owner rejected the dark letter contours and description capsule. Three or four successive 1 px drop shadows accumulated around the alpha edges of the lettering, followed by additional shadows. The H1 had a separate 65% dark background with padding. Both effects competed with the hand lettering. Option B refers to the approved shadow style, shown in screenshot column C.
+
+- Header and Hero now share one `drop-shadow(0 1.5px 2px rgba(89, 53, 31, 0.20))`. No stacked filter on hover or tablet. The logo, reflective perimeter, dimensions, scroll threshold and transitions are untouched.
+- The glass tint is `rgb(255 245 230 / 8%)` with `blur(10px) brightness(80%) contrast(175%) saturate(65%)`. This improves the sampled contrast on darker backgrounds. The bright mobile panel keeps its original tint.
+- The small H1 is Warm Ivory `#fff5e6`, weight 500, with `text-shadow: 0 1.5px 2px rgba(89, 53, 31, 0.20)`. Removed the capsule and restored original spacing. The existing base Hero gradient now runs downward from 15% warm orange to 12% cocoa at 48%, 20% cocoa at 76% and 5% white at the bottom. The existing tablet override remains. No new overlay or photograph edits.
+- SURF NOW uses `#fff5e6` on `linear-gradient(135deg, #b14b0b, #a64710)` with a 4% Golden Amber hover sweep. Warm Ivory against the supplied flat Burnt Amber measured only 3.93:1. The deeper orange keeps the light lettering legible, including during the sweep. Button shape, size, link and motion are unchanged.
+- Reviewed Phase 6 diffs in About, Gallery, Packages, Reviews, Contact and Footer. No other newly introduced stacked artwork shadows or dark description panels were found. Retained text, icon, focus and hover contrast improvements, gallery layout, package glass and carousel, disclosure and map behavior.
+
+### Matched visual evidence and trade-offs
+
+Local review gallery at `.phase4-local/phase61/index.html` with 63 original PNG captures and an additional window capture. These are ignored local review files outside the shipped site and commit. Each state uses 320 × 568, 390 × 844, 768 × 1024, 1024 × 768, 1366 × 768 and 1440 × 900. Same scroll positions for all versions, Y = 0 for Hero and open mobile menu, rounded 23% of viewport height for floating over the photograph and viewport height + 15 px for floating over About. Reduced motion, local fonts ready and images decoded. A separate headed Brave window at default 100% zoom reported 1800 × 968 CSS pixels and device pixel ratio 2.
+
+The table reports the lowest first-percentile contrast sample across the relevant elements and viewports, in ratios to one. Paired screenshots suppressed foreground paint to sample the underlying composited pixels. For HTML text the comparison uses the computed color and alpha. For artwork it uses rendered orange core pixels against the underlying scene, excluding the shadow from the background. These are estimates sensitive to rasterization and position. They do not measure the darkest shadow neighbor as in the earlier Phase 6 edge check.
+
+| Element | A approved | B rejected | C refined |
+| --- | ---: | ---: | ---: |
+| SURF NOW | 2.37 | 6.48 | 5.14 |
+| Small H1 | 1.57 | 9.50 | 3.11 |
+| Hero lettering and tagline | 1.01 | 1.01 | 1.17 |
+| Docked navigation | 1.52 | 1.44 | 1.83 |
+| Floating over photograph | 1.52 | 1.46 | 2.14 |
+| Floating over About | 1.01 | 1.01 | 1.02 |
+| Mobile navigation lettering | 1.75 | 1.99 | 1.75 |
+| Hamburger, lowest across scroll states | 3.75 | 3.75 | 3.27 |
+
+The final centered hover sweep measured at least 4.80:1 on sampled solid CTA text pixels. The small H1 median was at least 6.00:1 across viewports, but some wave highlights still fall below 4.5:1. The original orange artwork remains low contrast in parts of the image, light menu and changing glass backgrounds, especially when it overlaps orange page content. Accessible names remain available. No full WCAG claim. Seek owner approval before stronger tinting, opaque backing or other substantial changes. Native Safari automation could not be confirmed enabled. No system settings changed. Physical-device and assistive technology review remain open.
+
+### Verification and impact
+
+- Astro production build, TypeScript and Astro diagnostics passed with zero errors, warnings or hints. All eight suites passed once, covering widths, navigation, interactions, gallery, booking, profile-reviews, worker and seo-accessibility. Rechecked navigation and seo-accessibility plus build, diagnostics and all comparison views after the final CTA color adjustment. No console errors or missing local resources.
+- Normal-motion tests sampled intermediate navbar positions in both directions at all six sizes. Reduced-motion keyboard, anchor clearance, focus, JS-disabled and missing-module tests passed. No horizontal overflow. Header, Hero art, CTA, H1, About, Packages, Reviews, Contact and Footer bounds matched A at all six sizes. Initial layout-shift sums in a short cold-window observation were 0–0.00313. No field performance claim.
+- SHA-256 comparisons against A matched all 24 public PNGs and built copies, including all 17 protected artworks. All 69 generated image hashes matched. Image sizing, aspect ratios and rendered roles remain unchanged.
+- Generated HTML matched B after normalizing the stylesheet filename. External scripts, robots and both sitemap files were byte-identical. Production CSS fell from 68,485 to 67,944 bytes, or 12,325 to 12,281 bytes using local gzip. No new runtime JavaScript, requests, dependencies or site assets. Phase 8 indexing and migration work remains deferred.

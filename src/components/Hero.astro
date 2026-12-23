@@ -59,7 +59,13 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, rgba(237, 154, 85, 0.15), rgba(255, 255, 255, 0.05));
+    background: linear-gradient(
+      to bottom,
+      rgb(237 154 85 / 15%),
+      rgb(89 53 31 / 12%) 48%,
+      rgb(89 53 31 / 20%) 76%,
+      rgb(255 255 255 / 5%)
+    );
     z-index: var(--layer-overlay);
   }
 
@@ -90,8 +96,7 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
     aspect-ratio: 701 / 218; /* Preserve the lettering ratio across rounded WebP sizes. */
     max-width: 600px;
     margin: 0 auto var(--space-12);
-    filter: drop-shadow(0 0 1px #170e07) drop-shadow(0 0 1px #170e07)
-      drop-shadow(0 0 1px #170e07) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+    filter: var(--artwork-shadow);
     animation: slideInDown 1.2s ease-out 0.3s both;
     display: block;
     text-align: center;
@@ -154,12 +159,9 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
 
   .hero-seo-h1 {
     font-size: 0.7rem;
-    color: white;
-    background: rgb(15 20 25 / 65%);
-    border-radius: var(--radius-sm);
-    padding: 4px 8px;
-    width: fit-content;
-    font-weight: 400;
+    color: var(--color-ivory);
+    text-shadow: 0 1.5px 2px rgba(89, 53, 31, 0.20);
+    font-weight: var(--weight-medium);
     margin: var(--space-5) auto 0;
     letter-spacing: 0.03em;
     text-align: center;
@@ -192,8 +194,6 @@ const background = await getImage({ src: hero, format: "webp", quality: 82 });
       margin: 0 auto 50px;
       width: auto;
       height: auto;
-      filter: drop-shadow(0 0 1px #170e07) drop-shadow(0 0 1px #170e07)
-      drop-shadow(0 0 1px #170e07) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.5));
     }
 
     .hero-cta {

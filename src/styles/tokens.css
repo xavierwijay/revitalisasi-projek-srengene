@@ -2,7 +2,7 @@
   /* Palette */
   --color-brand: #ed9a55;
   --color-brand-ink: #934510;
-  --color-brand-dark: #d88a45;
+  --color-ivory: #fff5e6;
   --color-accent: #ff9f43;
   --color-paper: #fdfbf7;
   --color-surface: #fff;
@@ -13,8 +13,8 @@
   --color-focus: #153952;
   --gradient-brand: linear-gradient(
     135deg,
-    var(--color-brand),
-    var(--color-brand-dark)
+    #b14b0b,
+    #a64710
   );
 
   /* Type */
@@ -52,6 +52,7 @@
   --radius-lg: 20px;
   --radius-card: 24px;
   --radius-pill: 50px;
+  --artwork-shadow: drop-shadow(0 1.5px 2px rgba(89, 53, 31, 0.20));
   --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.05);
   --shadow-brand: 0 4px 12px rgba(237, 154, 85, 0.3);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
