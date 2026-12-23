@@ -22,7 +22,7 @@ import { navigation } from "../data/navigation";
 
     <nav class="nav-menu" role="navigation" aria-label="Main navigation">
       {navigation.map(({ id, label, image }) => (
-        <a href={`#${id}`} class={id === "contact" ? "btn btn-outline" : "nav-link"} aria-label={id === "contact" ? "Contact Us" : label}>
+        <a href={`#${id}`} class="nav-link" aria-label={id === "contact" ? "Contact Us" : label}>
           <Image
             src={image}
             widths={[128, 200, 254]}
@@ -93,6 +93,12 @@ import { navigation } from "../data/navigation";
   const burger = document.getElementById("burgerBtn");
   const menu = document.getElementById("mobileMenu");
 
+  if (header) {
+    const updatePosition = () => header.classList.toggle("floating", window.scrollY > 8);
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, { passive: true });
+  }
+
   if (header && burger && menu instanceof HTMLDialogElement && typeof menu.showModal === "function") {
     const mobile = matchMedia("(max-width: 768px)");
 
@@ -136,42 +142,21 @@ import { navigation } from "../data/navigation";
     overscroll-behavior: none;
   }
 
-  .btn-outline {
-    border: 2px solid var(--color-brand);
-    color: var(--color-brand);
-    background: rgba(255, 255, 255, 0.1);
-    padding: var(--space-3) var(--space-8);
-    min-height: 48px;
-    line-height: 1.2;
-    overflow: hidden;
-  }
-
-  .btn-outline:hover {
-    background: rgb(253, 213, 152);
-    color: var(--color-surface);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-brand);
-  }
-
   .header,
   .mobile-menu {
     --inset: clamp(24px, 3vw, 40px);
     position: fixed;
-    top: calc(var(--space-4) + env(safe-area-inset-top));
-    right: calc(var(--inset) + env(safe-area-inset-right));
+    top: env(safe-area-inset-top);
     background: var(--color-paper);
-    border: 1px solid rgb(255 255 255 / 85%);
-    box-shadow:
-      inset 0 1px 2px rgb(255 255 255 / 38%),
-      0 2px 5px rgb(103 65 32 / 7%),
-      0 10px 24px -8px rgb(65 43 23 / 22%);
+    border: 0;
+    box-shadow: 0 4px 16px rgb(25 36 44 / 7%);
   }
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .header {
-      background: linear-gradient(160deg, rgb(255 253 247 / 64%), rgb(255 246 229 / 46%));
-      -webkit-backdrop-filter: blur(24px) saturate(150%);
-      backdrop-filter: blur(24px) saturate(150%);
+      background: rgb(250 253 255 / 14%);
+      -webkit-backdrop-filter: blur(10px) brightness(80%) contrast(155%) saturate(65%);
+      backdrop-filter: blur(10px) brightness(80%) contrast(155%) saturate(65%);
     }
 
     .mobile-menu {
@@ -182,16 +167,32 @@ import { navigation } from "../data/navigation";
   }
 
   .header {
-    left: calc(var(--inset) + env(safe-area-inset-left));
+    --width: 1000px;
+    --lift: var(--space-4);
+    left: env(safe-area-inset-left);
+    right: env(safe-area-inset-right);
     z-index: calc(var(--layer-art-front) + 1);
-    border-radius: var(--radius-pill);
-    max-width: 1000px;
-    margin-inline: auto;
     height: 64px;
   }
 
+  .header.floating {
+    --edge: max(var(--inset), (100% - var(--width)) / 2);
+    left: calc(var(--edge) + env(safe-area-inset-left));
+    right: calc(var(--edge) + env(safe-area-inset-right));
+    top: calc(var(--lift) + env(safe-area-inset-top));
+    border-radius: var(--radius-pill);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .header {
+      transition: left 280ms ease, right 280ms ease, top 280ms ease, border-radius 280ms ease;
+    }
+  }
+
   .header-container {
-    padding: 0 10px 0 var(--page-gutter);
+    max-width: var(--width);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
     gap: min(6vw, 72px);
     display: flex;
     justify-content: space-between;
@@ -301,6 +302,8 @@ import { navigation } from "../data/navigation";
   }
 
   .mobile-menu {
+    top: calc(var(--inset) + env(safe-area-inset-top));
+    right: calc(var(--inset) + env(safe-area-inset-right));
     bottom: calc(var(--inset) + env(safe-area-inset-bottom));
     left: auto;
     width: min(320px, 90vw);
@@ -437,18 +440,18 @@ import { navigation } from "../data/navigation";
   }
   .mobile-menu-btn {
     display: none;
-    background: none;
+    background: rgb(255 255 255 / 48%);
     border: none;
     cursor: pointer;
     padding: var(--space-2);
-    border-radius: var(--radius-sm);
+    border-radius: 50%;
     transition: all 0.3s ease;
     position: relative;
     z-index: var(--layer-menu);
   }
 
   .mobile-menu-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgb(255 255 255 / 65%);
   }
   .hamburger {
     width: 24px;
@@ -473,25 +476,15 @@ import { navigation } from "../data/navigation";
       width: min(280px, 90vw);
     }
   }
-  @media (min-width: 769px) and (max-width: 900px) {
-    .btn-outline {
-      padding-inline: var(--space-5);
-    }
-  }
-
   @media (max-width: 768px) {
     .header,
     .mobile-menu {
       --inset: var(--space-3);
-      top: calc(var(--inset) + env(safe-area-inset-top));
     }
 
     .header {
+      --lift: var(--space-3);
       height: 60px;
-    }
-
-    .header-container {
-      padding-inline: var(--page-gutter);
     }
 
     .nav-menu {

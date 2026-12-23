@@ -12,14 +12,14 @@ check(async ({ context }) => {
   const header = page.locator('#header');
   const initial = await header.boundingBox();
   const button = await burger.boundingBox();
-  assert.equal(initial.y, 12);
-  assert.equal(initial.x, 12);
-  assert.equal(initial.width, 390 - 24);
+  assert.deepEqual(initial, { x: 0, y: 0, width: 390, height: 60 });
+  const floating = { x: 12, y: 12, width: 390 - 24, height: 60 };
   for (const y of [1200, 700]) {
     await page.evaluate(y => scrollTo(0, y), y);
     await page.waitForFunction(y => scrollY === y, y);
-    assert.deepEqual(await header.boundingBox(), initial);
-    assert.deepEqual(await burger.boundingBox(), button);
+    await page.waitForFunction(() => document.querySelector('#header').getBoundingClientRect().top === 12);
+    assert.deepEqual(await header.boundingBox(), floating);
+    assert.deepEqual(await burger.boundingBox(), { ...button, x: button.x - 12, y: button.y + 12 });
     assert.ok(await page.locator('.logo-link').isVisible());
     await burger.click({ trial: true });
   }
@@ -33,8 +33,8 @@ check(async ({ context }) => {
   assert.equal(await focus(), 'closeMenu');
   await menu.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   const panel = await menu.boundingBox();
-  assert.equal(panel.y, initial.y);
-  assert.equal(panel.x + panel.width, initial.x + initial.width);
+  assert.equal(panel.y, floating.y);
+  assert.equal(panel.x + panel.width, floating.x + floating.width);
   assert.ok(panel.y + panel.height <= 844 - 12);
   assert.equal(await locked(), true);
   for (let i = 0; i < 5; i++) {
@@ -58,11 +58,14 @@ check(async ({ context }) => {
   await checkAnchor('gallery');
   assert.equal(await locked(), false);
   await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForFunction(() => document.querySelector('#header').getBoundingClientRect().top === 0);
+  assert.deepEqual(await header.boundingBox(), initial);
   await burger.click();
   await page.setViewportSize({ width: 1024, height: 900 });
   await menu.waitFor({ state: 'hidden' });
   assert.equal(await locked(), false);
   await page.evaluate(() => scrollTo(0, 1200));
+  await page.waitForFunction(() => document.querySelector('#header').getBoundingClientRect().top === 16);
   assert.equal((await header.boundingBox()).y, 16);
   for (const id of ['about', 'gallery', 'packages', 'review', 'contact']) {
     await page.locator('.nav-menu a[href="#' + id + '"]').click();
